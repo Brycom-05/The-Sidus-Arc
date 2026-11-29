@@ -52,7 +52,6 @@ func _begin_turn(draw: bool) -> void:
 	
 	if draw:
 		player.mana_pool.recharge_mana()
-		player.mana_pool.mana_changed()
 	
 	UIController.instance().show_player_hand(player)
 	reveal_phase()
@@ -151,7 +150,7 @@ func play_next_card_effect() -> void:
 		return
 		
 	var next_effect: CharacterEffectTuple = resolution_card_effects.pop_front()
-	next_effect.effect.apply()
+	await next_effect.effect.apply()
 	#CardController.instance().execute_card_effect(next_effect.character, next_effect.effect)
 	UIController.instance().play_effect(next_effect.effect)
 
