@@ -107,7 +107,8 @@ func load_level(index: int) -> void:
 
 	for cell: Vector2i in data.enemy_starts:
 		var enemy := EnemyCharacter.new(
-			CardDatabase.create_deck_from_ids(data.enemy_deck_ids), data.enemy_texture
+			CardDatabase.create_deck_from_ids(data.enemy_deck_ids),
+			data.enemy_texture, data.show_enemy_health
 		)
 		hex_map.add_character(enemy)
 		hex_map.place_character(enemy, cell)

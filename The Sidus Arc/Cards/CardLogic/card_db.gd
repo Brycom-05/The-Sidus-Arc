@@ -16,7 +16,10 @@ static var CARDS: Dictionary = {
 		"title": "fireball",
 		"mana_cost": 3,
 		"capabilities": [
-			{"type": "attack", "attack_range": 3, "damage": 2, "area": 1},
+			{
+				"type": "attack", "attack_range": 3, "damage": 2, "area": 1,
+				"animation": SpellAnimation.Kind.FIREBALL,
+			},
 		],
 	},
 	
@@ -24,7 +27,7 @@ static var CARDS: Dictionary = {
 		"title": "mana blast",
 		"mana_cost": 1,
 		"capabilities": [
-			{"type": "attack", "attack_range": 2, "damage": 1}
+			{"type": "attack", "attack_range": 2, "damage": 1, "animation": SpellAnimation.Kind.MANA},
 		],
 	},
 	
@@ -32,7 +35,7 @@ static var CARDS: Dictionary = {
 		"title": "ice blast",
 		"mana_cost": 2,
 		"capabilities": [
-			{"type": "attack", "attack_range": 3, "damage": 1}
+			{"type": "attack", "attack_range": 3, "damage": 1, "animation": SpellAnimation.Kind.ICE},
 		],
 	},
 	
@@ -48,7 +51,7 @@ static var CARDS: Dictionary = {
 		"title": "wind blast",
 		"mana_cost": 1,
 		"capabilities": [
-			{"type": "attack", "attack_range": 2, "damage": 1}
+			{"type": "attack", "attack_range": 2, "damage": 1, "animation": SpellAnimation.Kind.WIND},
 		],
 	}
 }
@@ -93,6 +96,9 @@ static func _build_capabilities(cap_data: Dictionary) -> CardCapability:
 		"movement":
 			return MoveCapability.new(cap_data["movement_range"])
 		"attack":
-			return AttackCapability.new(cap_data["attack_range"], cap_data["damage"])
+			return AttackCapability.new(
+				cap_data["attack_range"], cap_data["damage"], cap_data.get("area", 0),
+				cap_data.get("animation", SpellAnimation.Kind.NONE)
+			)
 	printerr("Unknown capability type: ", cap_data["type"])
 	return null
