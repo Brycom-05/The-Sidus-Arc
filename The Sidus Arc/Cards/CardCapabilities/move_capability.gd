@@ -19,3 +19,7 @@ func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 # Build move effect
 func build_effect(caster: MapCharacter, destination: Vector2i) -> CardEffect:
 	return MoveEffect.new(caster, destination)
+
+# Ensure occupied tiles inside move range do not show as red
+func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
+	return map.get_cells_in_range(caster.get_tile(), _max_move_distance)

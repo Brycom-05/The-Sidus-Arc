@@ -37,3 +37,7 @@ func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 		if not map.mountain_cells.has(cell):
 			cells.append(cell)
 	return DamageEffect.new(caster, cells, damage, _animation)
+
+# from parent card_capability
+func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
+	return map.get_cells_in_range(caster.get_tile(), max_attack_range)

@@ -15,3 +15,7 @@ func build_effect(_caster: MapCharacter, _target_cell: Vector2i) -> CardEffect:
 # 0 means a single tile
 func get_area_radius() -> int:
 	return 0
+	
+# Determines if a valid target is there for every tile the capability reaches
+func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
+	return get_valid_targets(caster, map)

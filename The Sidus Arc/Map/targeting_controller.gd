@@ -38,7 +38,7 @@ func _begin_targeting(card: Card) -> void:
 		UIController.instance().main_camera.shake()
 		hand_ui.cancel_selection()
 		return
-	HexMap.instance().set_range_cells(valid_targets)
+	HexMap.instance().set_range_cells(card.get_reach(player, HexMap.instance()))
 	_hover_cell = Vector2i(-1, -1)
 
 # Update hover marker when cursor moves to a new tile

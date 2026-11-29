@@ -14,6 +14,8 @@ const MOUNTAIN_SURFACE_SIZE := Vector2(708, 384)
 const MOUNTAIN_SURFACE_CENTER := Vector2(354, 218)
 const TILE_OUTLINE_COLOR := Color("24552c")
 const TILE_OUTLINE_SCREEN_WIDTH := 1.25
+const IN_RANGE_COLOR := Color(0.3, 0.6, 1.0, 0.35)
+const OUT_OF_RANGE_COLOR := Color(1.0, 0.2, 0.2, 0.3)
 const RANGE_COLOR := Color(0.9, 0.9, 1.0, 0.18)
 
 static var _instance: HexMap
@@ -27,7 +29,8 @@ var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
 var _hover_colors: Dictionary[Vector2i, Color] = {}
 var _hover_overlay: Node2D
-var _range_cells: Array[Vector2i] = []
+var _range_cells: Dictionary[Vector2i, bool] = {}
+var _range_active := false
 
 static func instance() -> HexMap:
 	if _instance == null:
@@ -262,8 +265,10 @@ func clear_hover() -> void:
 
 # hover color on top after range is drawn
 func _draw_hover() -> void:
-	for cell: Vector2i in _range_cells:
-		_hover_overlay.draw_colored_polygon(_cell_corners(cell), RANGE_COLOR)
+	if _range_active:
+		for cell: Vector2i in base_layer.get_used_cells():
+			var color := IN_RANGE_COLOR if _range_cells.has(cell) else OUT_OF_RANGE_COLOR
+			_hover_overlay.draw_colored_polygon(_cell_corners(cell), color)
 	for cell: Vector2i in _hover_colors:
 		_hover_overlay.draw_colored_polygon(_cell_corners(cell), _hover_colors[cell])
 
@@ -281,13 +286,19 @@ func _cell_corners(cell: Vector2i) -> PackedVector2Array:
 		points.append(base_layer.transform * (center + offset))
 	return points
 
-# Dim every cell a card can target
+# Light the whole board
+# Cells in reach: blue
+# Cells not allowed: red
 func set_range_cells(cells: Array[Vector2i]) -> void:
-	_range_cells = cells
+	_range_cells.clear()
+	for cell in cells:
+		_range_cells[cell] = true
+	_range_active = true
 	_hover_overlay.queue_redraw()
 	
 func clear_range() -> void:
 	_range_cells.clear()
+	_range_active = false
 	_hover_overlay.queue_redraw()
 
 # return every on-map cell within radius
