@@ -11,13 +11,21 @@ signal level_completed
 @export var intro_cutscene: PackedScene
 
 @onready var hex_map: HexMap = $HexMap
+@onready var background_art: Sprite2D = $BackgroundArt
 @onready var background_music: AudioStreamPlayer = $BackgroundMusic
 
 var cutscene_layer := CanvasLayer.new()
 var player: PlayerCharacter
 var hand: Hand # Added: Hand
 
+const BACKGROUND_TEX: Array[Texture2D] = [
+	preload("res://Map/Map_Assets/StageOne/stage_one_background.png")
+	#preload("res://Map/Map_Assets/StageTwo/stage_two_background.png"),
+	#preload("res://Map/Map_Assets/StageThree/stage_three_background.png")
+]
+
 func _ready() -> void:
+	
 	cutscene_layer.layer = 100
 	add_child(cutscene_layer)
 
@@ -99,6 +107,10 @@ func load_level(index: int) -> void:
 	var hand_ui := get_tree().get_first_node_in_group("card_hand")
 	print("hand_ui: ", hand_ui)
 	targeting.bind(hand_ui, player)
+	
+	background_art.texture = BACKGROUND_TEX[index]
+	
+	
 	
 	BattleController.instance().start_level()
 
