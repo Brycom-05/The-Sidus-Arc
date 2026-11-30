@@ -2,42 +2,45 @@ class_name DamageEffect extends CardEffect
 
 const FLOAT_OFFSET := Vector2(0, -40)
 const DAMAGE_COLOR := Color(1.0, 0.3, 0.3)
+const PROJECTILE_HEIGHT := Vector2(0, -24)
 
 var source: MapCharacter
 var target_cells: Array[Vector2i]
-var amount: float
-var damage_by_cell: Dictionary
-var center_cell: Vector2i
-var adjacent_bonus: float
+var amount: int
+var _animation: SpellAnimation.Kind
 
 func _init(
-	p_source: MapCharacter,
-	p_cells: Array[Vector2i],
-	p_amount: float,
-	p_damage_by_cell: Dictionary = {},
-	p_center_cell: Vector2i = Vector2i(-1, -1),
-	p_adjacent_bonus: float = 0.0
+	p_source: MapCharacter, p_cells: Array[Vector2i], p_amount: int,
+	p_animation: SpellAnimation.Kind = SpellAnimation.Kind.NONE
 ) -> void:
 	source = p_source
 	target_cells = p_cells
 	amount = p_amount
-	damage_by_cell = p_damage_by_cell.duplicate()
-	center_cell = p_center_cell
-	adjacent_bonus = p_adjacent_bonus
-
+	_animation = p_animation
+	
 func get_affected_cells() -> Array[Vector2i]:
 	return target_cells
 
 func apply() -> void:
-	# A caster that died during the turn cannot finish its attack.
-	if not is_instance_valid(source) or source.is_dead:
+	# a caster that died during the turn cannot finish its attack
+	if not is_instance_valid(source) or source.is_dead or target_cells.is_empty():
 		return
 	var map := HexMap.instance()
-	var close_range_cells: Array[Vector2i] = []
-	if adjacent_bonus > 0.0:
-		# Check after movement resolves so a planned move can create a close-range shot.
-		close_range_cells = map.get_cells_in_range(source.get_tile(), 1)
-	for cell: Vector2i in target_cells:
+	if _animation == SpellAnimation.Kind.NONE:
+		_damage_targets(map)
+		return
+	var start := source.global_position + PROJECTILE_HEIGHT
+	var impact := map.base_layer.to_global(map.base_layer.map_to_local(target_cells[0]))
+	var animation := SpellAnimation.new(_animation)
+	map.add_child(animation)
+	await animation.fly(start, impact + PROJECTILE_HEIGHT)
+	if is_instance_valid(source) and not source.is_dead:
+		_damage_targets(map)
+	await animation.burst()
+	animation.queue_free()
+
+func _damage_targets(map: HexMap) -> void:
+	for cell in target_cells:
 		var target := map.get_character_at(cell)
 		if target == null or not source.is_enemy_of(target):
 			continue

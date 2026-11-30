@@ -3,24 +3,23 @@ class_name AttackCapability extends CardCapability
 var max_attack_range: int
 var damage: float
 var area_radius: int
-var splash_damage: float
-var adjacent_bonus: float
+var _animation: SpellAnimation.Kind
 
+## _get_attacked_tiles should take the main tile as parameter and return Array[Vector2i]
 func _init(
-	p_max_attack_range: int,
-	card_damage: float,
-	p_area_radius: int = 0,
-	p_splash_damage: float = -1.0,
-	p_adjacent_bonus: float = 0.0
+	p_max_attack_range: int, card_damage: int, p_area_radius: int = 0,
+	p_animation: SpellAnimation.Kind = SpellAnimation.Kind.NONE
 ) -> void:
 	max_attack_range = p_max_attack_range
 	damage = card_damage
 	area_radius = p_area_radius
-	splash_damage = p_splash_damage
-	adjacent_bonus = p_adjacent_bonus
+	_animation = p_animation
 
 func get_area_radius() -> int:
 	return area_radius
+
+func get_cast_range() -> int:
+	return max_attack_range
 
 func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 	# Attacks target tiles (including empty tiles), but cannot pass through mountains.
@@ -33,15 +32,19 @@ func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 	var map := HexMap.instance()
 	var cells: Array[Vector2i] = []
-	var damage_by_cell: Dictionary = {}
-	for cell: Vector2i in map.get_footprint(target_cell, area_radius):
-		if map.mountain_cells.has(cell):
-			continue
-		cells.append(cell)
-		if splash_damage >= 0.0 and cell != target_cell:
-			damage_by_cell[cell] = splash_damage
-		else:
-			damage_by_cell[cell] = damage
-	return DamageEffect.new(
-		caster, cells, damage, damage_by_cell, target_cell, adjacent_bonus
-	)
+	# exclude mountains from targeted cells
+	for cell in map.get_footprint(target_cell, area_radius):
+		if not map.mountain_cells.has(cell):
+			cells.append(cell)
+	return DamageEffect.new(caster, cells, damage, _animation)
+
+# override from card_capability
+func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
+	return map.get_cells_in_range(caster.get_tile(), max_attack_range)
+
+# override from card_capability
+func get_summary() -> String:
+	var text := "Dmg %d Rng %d" % [damage, max_attack_range]
+	if area_radius > 0:
+		text += "\nArea %d" % area_radius
+	return text

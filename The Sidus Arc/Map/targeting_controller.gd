@@ -47,11 +47,10 @@ func _begin_targeting(card: Card) -> void:
 	
 	# if no valid targets, cancel and return card to hand
 	if valid_targets.is_empty():
+		UIController.instance().main_camera.shake()
 		hand_ui.cancel_selection()
 		return
-	HexMap.instance().set_range_cells(valid_targets)
-	if is_instance_valid(hand_ui) and hand_ui.has_method("set_targeting_active"):
-		hand_ui.call("set_targeting_active", true)
+	HexMap.instance().set_range_cells(card.get_reach(player, HexMap.instance()))
 	_hover_cell = Vector2i(-1, -1)
 
 # Update hover marker when cursor moves to a new tile
@@ -144,25 +143,22 @@ func _update_hover(cell: Vector2i) -> void:
 
 # handle other key presses and mouse clicks
 func _unhandled_input(event: InputEvent) -> void:
-	if pending_card == null and not _free_move_targeting:
+	if pending_card == null:
 		return
-	# Clicking an invalid square leaves targeting active so the player can retry.
+	# clicking
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cell := HexMap.instance().cell_under_mouse()
-		if _free_move_targeting:
-			if cell in valid_targets and PlayerStateMachine.instance().consume_free_move():
-				player.queue_effect(MoveEffect.new(player, cell))
-				HexMap.instance().refresh_player_action_indicators(player)
-				_finish_free_move_targeting()
-				get_viewport().set_input_as_handled()
-		elif CardController.instance().play_card(pending_card, player, hand, cell):
+		var map := HexMap.instance()
+		var cell := map.cell_under_mouse()
+		# invalid click still keeps targeting phase, so player can try again
+		if CardController.instance().play_card(pending_card, player, hand, cell):
 			get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_cancel"):
-		if _free_move_targeting:
-			_finish_free_move_targeting()
-		else:
-			hand_ui.cancel_selection()
-		return
+		elif map.base_layer.get_cell_source_id(cell) != -1:
+			var capability := pending_card.get_primary_capability()
+			if cell not in map.get_footprint(player.get_tile(), capability.get_cast_range()):
+				UIController.instance().main_camera.shake()
+				get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
+		hand_ui.cancel_selection()
 
 # after card is played
 func _on_card_played(card: Card) -> void:

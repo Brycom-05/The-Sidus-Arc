@@ -1,11 +1,10 @@
 class_name EnemyCharacter extends MapCharacter
 
-# Player cards deal 1-2 damage, so enemies should fall in roughly 2-4 hits.
-const ENEMY_MAX_HP := 4.0
+const HEALTH_BAR_SIZE_FRACTION := Vector2(0.42, 0.078)
 
 var _hand: Hand
 
-func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
+func _init(p_deck: Deck, sprite_texture: Texture2D = null, show_health: bool = false) -> void:
 	super()
 	team = Team.ENEMY
 	max_hp = ENEMY_MAX_HP
@@ -17,9 +16,35 @@ func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
 		texture = sprite_texture
 		scale = Vector2.ONE * (sprite_size.x / texture.get_width())
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if show_health:
+		_add_health_bar()
 	
 	_hand = Hand.new(p_deck)
 	_hand.draw_starting_hand()
+
+func _add_health_bar() -> void:
+	var bar := ProgressBar.new()
+	bar.name = "HealthBar"
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.z_index = 1
+	bar.max_value = max_hp
+	bar.value = hp
+
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("271c29")
+	background.border_color = Color("584252")
+	background.set_border_width_all(2)
+	bar.add_theme_stylebox_override("background", background)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("ec535d")
+	bar.add_theme_stylebox_override("fill", fill)
+
+	var sprite_rect := get_rect()
+	bar.size = sprite_rect.size * HEALTH_BAR_SIZE_FRACTION
+	bar.position = Vector2(sprite_rect.end.x - bar.size.x, sprite_rect.position.y + 8.0)
+	add_child(bar)
+	health_changed.connect(bar.set_value)
 
 # next turn we draw a card
 func next_turn() -> void:
