@@ -1,4 +1,6 @@
 class_name CardDatabase extends RefCounted
+
+const SpellAnimation = preload("res://Cards/CardEffects/spell_animation.gd")
 # ADD CARDS HERE
 
 # Using a dictionary to store our different cards
@@ -17,7 +19,7 @@ static var CARDS: Dictionary = {
 		"mana_cost": 3,
 		"capabilities": [
 			# Strong center impact with weaker adjacent splash damage.
-			{"type": "attack", "attack_range": 2, "damage": 2, "area": 1, "splash_damage": 1},
+			{"type": "attack", "attack_range": 2, "damage": 2, "area": 1, "splash_damage": 1, "animation": SpellAnimation.Kind.FIREBALL},
 		],
 	},
 	
@@ -26,7 +28,7 @@ static var CARDS: Dictionary = {
 		"mana_cost": 2,
 		"capabilities": [
 			# Reliable single-target damage; gains +1 damage at adjacent range.
-			{"type": "attack", "attack_range": 2, "damage": 2, "adjacent_bonus": 1}
+			{"type": "attack", "attack_range": 2, "damage": 2, "adjacent_bonus": 1, "animation": SpellAnimation.Kind.MANA}
 		],
 	},
 	
@@ -35,7 +37,7 @@ static var CARDS: Dictionary = {
 		"mana_cost": 2,
 		"capabilities": [
 			# Lower damage, but longest reach in the starter attack set.
-			{"type": "attack", "attack_range": 4, "damage": 1}
+			{"type": "attack", "attack_range": 4, "damage": 1, "animation": SpellAnimation.Kind.ICE}
 		],
 	},
 	
@@ -52,7 +54,7 @@ static var CARDS: Dictionary = {
 		"mana_cost": 1,
 		"capabilities": [
 			# Cheap, medium-range chip damage.
-			{"type": "attack", "attack_range": 3, "damage": 1}
+			{"type": "attack", "attack_range": 3, "damage": 1, "animation": SpellAnimation.Kind.WIND}
 		],
 	}
 }
@@ -102,7 +104,8 @@ static func _build_capabilities(cap_data: Dictionary) -> CardCapability:
 				cap_data["damage"],
 				cap_data.get("area", 0),
 				cap_data.get("splash_damage", -1),
-				cap_data.get("adjacent_bonus", 0)
+				cap_data.get("adjacent_bonus", 0),
+				cap_data.get("animation", SpellAnimation.Kind.NONE)
 			)
 	printerr("Unknown capability type: ", cap_data["type"])
 	return null

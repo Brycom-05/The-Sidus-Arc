@@ -151,7 +151,9 @@ func play_next_card_effect() -> void:
 		return
 		
 	var next_effect: CharacterEffectTuple = resolution_card_effects.pop_front()
-	next_effect.effect.apply()
+	# Effects may be asynchronous: finish movement/projectile/impact animation
+	# before signaling the queue to start the next effect.
+	await next_effect.effect.apply()
 	#CardController.instance().execute_card_effect(next_effect.character, next_effect.effect)
 	UIController.instance().play_effect(next_effect.effect)
 
