@@ -50,3 +50,10 @@ func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 	return DamageEffect.new(
 		caster, cells, damage, damage_by_cell, target_cell, adjacent_bonus, animation_kind
 	)
+
+# override from card_capability
+func get_summary() -> String:
+	var text := "Dmg %d Rng %d" % [damage, max_attack_range]
+	if area_radius > 0:
+		text += "\nArea %d" % area_radius
+	return text

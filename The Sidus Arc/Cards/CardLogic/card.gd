@@ -44,3 +44,8 @@ func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 func get_area_radius() -> int:
 	var cap := get_primary_capability()
 	return cap.get_area_radius() if cap else 0
+
+# Show card stats/label
+func get_summary() -> String:
+	var cap := get_primary_capability()
+	return cap.get_summary() if cap else ""

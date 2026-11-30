@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://4iuy2wbckyeu"]
 
 [ext_resource type="PackedScene" uid="uid://qansq0pdftcl" path="res://Cutscenes/cutscene_after_level_1.tscn" id="1_after"]
-[ext_resource type="Script" uid="uid://dboyocxbgumbj" path="res://Levels/level_data.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://d4hp3g1ucxb0d" path="res://Cutscenes/cutscene_before_level_1.tscn" id="1_before"]
+[ext_resource type="Script" uid="uid://dboyocxbgumbj" path="res://Levels/level_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://ckvykkyinwmwa" path="res://UI/NPC_UI/wolfs.png" id="2_wolfs"]
-[ext_resource type="AudioStream" path="res://Audio/StageOne/stage1_backgroundmusic.mp3" id="3_music"]
+[ext_resource type="AudioStream" uid="uid://ccj8ui07ug7mv" path="res://Audio/StageOne/stage1_backgroundmusic.mp3" id="3_music"]
 
 [resource]
 script = ExtResource("1_script")
