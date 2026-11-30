@@ -2,7 +2,7 @@ class_name LevelManager extends Node2D
 
 const STAGE_ONE_CARD_IDS: Array[int] = [1, 2, 3, 4, 5]
 const MAX_MANA := 10.0
-const STARTING_MANA := 10.0
+const STARTING_MANA := 0.0
 const MANA_RECHARGE_PER_TURN := 2.0
 
 signal level_completed
