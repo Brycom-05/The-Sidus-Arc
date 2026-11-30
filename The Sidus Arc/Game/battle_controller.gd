@@ -2,6 +2,8 @@ class_name BattleController extends RefCounted
 
 static var _instance: BattleController = null
 
+signal level_completed
+
 var _resolving := false
 
 var resolution_card_effects: Array[CharacterEffectTuple] = []
@@ -52,7 +54,6 @@ func _begin_turn(draw: bool) -> void:
 	
 	if draw:
 		player.mana_pool.recharge_mana()
-		player.mana_pool.mana_changed()
 	
 	UIController.instance().show_player_hand(player)
 	reveal_phase()
@@ -74,15 +75,12 @@ func continue_turn() -> void:
 func end_turn() -> void:
 	var status: int = cleanup_phase()
 	
-	if status == 1 or status == -1:
-		# TODO: Win/Loss stuff
-		# temporary win/loss announcement
-		if status == 1:
-			print("Level won")
-			return
-		if status == -1:
-			print("Level lost")
-			return
+	if status == 1:
+		print("Level won")
+		level_completed.emit()
+		return
+	if status == -1:
+		print("Level lost")
 		return
 	
 	next_turn()
@@ -118,21 +116,21 @@ func resolution_phase() -> void:
 		return
 	#UIController.instance().card_effect_animation_ended.connect(play_next_card_effect)
 	resolution_card_effects.clear()
-	# Movement first
+	# Resolve movement before damage so a character can dodge a telegraphed attack.
 	for character: MapCharacter in HexMap.instance().get_characters():
 		var card_effects: Array[CardEffect] = character.get_card_effects()
 		for effect: CardEffect in card_effects:
-			if effect is MoveEffect:
+			if effect is not MoveEffect:
 				continue
 			resolution_card_effects.push_back(CharacterEffectTuple.new(
 				character, effect
 			))
 	
-	# Then rest
+	# Resolve attacks and other non-movement effects after all movement intents.
 	for character: MapCharacter in HexMap.instance().get_characters():
 		var card_effects: Array[CardEffect] = character.get_card_effects()
 		for effect: CardEffect in card_effects:
-			if effect is not MoveEffect:
+			if effect is MoveEffect:
 				continue
 			resolution_card_effects.push_back(CharacterEffectTuple.new(
 				character, effect

@@ -93,6 +93,10 @@ static func _build_capabilities(cap_data: Dictionary) -> CardCapability:
 		"movement":
 			return MoveCapability.new(cap_data["movement_range"])
 		"attack":
-			return AttackCapability.new(cap_data["attack_range"], cap_data["damage"])
+			return AttackCapability.new(
+				cap_data["attack_range"],
+				cap_data["damage"],
+				cap_data.get("area", 0)
+			)
 	printerr("Unknown capability type: ", cap_data["type"])
 	return null

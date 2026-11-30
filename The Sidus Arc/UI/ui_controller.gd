@@ -2,13 +2,14 @@ class_name UIController extends Node2D
 
 static var _instance: UIController = null
 
-@onready var mana_bar: TextureProgressBar = $PlayerUI/Bars/Mana
+@onready var player_stats_ui: PlayerStatsUI = $PlayerUI/Bars
 @onready var main_camera: Camera2D = $MainCamera
 @onready var card_hand_layer: CanvasLayer = $CardHand
 @onready var player_ui_layer: CanvasLayer = $PlayerUI
 @onready var end_turn_layer: CanvasLayer = $EndTurn
 
 var _mana_pool: ManaPool
+var _player_character: PlayerCharacter
 
 # signals for game-logic to wait on
 signal player_ends_plan_phase
@@ -35,14 +36,24 @@ func _sync_visibility() -> void:
 
 func show_player_hand(player: PlayerCharacter) -> void:
 	$CardHand/Hand.setup(player.hand, player)
-	if _mana_pool != null:
+	if is_instance_valid(_player_character) and _player_character.health_changed.is_connected(_update_health_bar):
+		_player_character.health_changed.disconnect(_update_health_bar)
+	if _mana_pool != null and _mana_pool.update_mana_ui.is_connected(_update_mana_bar):
 		_mana_pool.update_mana_ui.disconnect(_update_mana_bar)
+	_player_character = player
+	_player_character.health_changed.connect(_update_health_bar)
 	_mana_pool = player.mana_pool
 	_mana_pool.update_mana_ui.connect(_update_mana_bar)
+	_update_health_bar()
 	_update_mana_bar()
 
+func _update_health_bar() -> void:
+	if is_instance_valid(_player_character):
+		player_stats_ui.set_health(_player_character.hp, _player_character.max_hp)
+
 func _update_mana_bar() -> void:
-	mana_bar.value = _mana_pool.get_mana()
+	if _mana_pool != null:
+		player_stats_ui.set_mana(_mana_pool.get_mana(), _mana_pool.get_max_mana())
 
 ## TODO Call after resolution phases
 func play_effect(card_effect: CardEffect) -> void:

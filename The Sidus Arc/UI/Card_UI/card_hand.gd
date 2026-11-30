@@ -31,6 +31,7 @@ var hovered_card: TextureButton
 var card_by_button: Dictionary[TextureButton, Card] = {}
 var hand: Hand
 var character: MapCharacter
+var targeting_active := false
 
 func _ready() -> void:
 	add_to_group("card_hand") # Added
@@ -59,6 +60,7 @@ func _build_cards() -> void:
 	movements.clear()
 	selected_card = null
 	hovered_card = null
+	targeting_active = false
 	actions.hide()
 	
 	for card_data in hand.hand:
@@ -108,8 +110,21 @@ func _update_play_button() -> void:
 func _play_selected() -> void:
 	if selected_card == null:
 		return
+	if not PlayerStateMachine.instance().get_player_can_place_cards():
+		return
 	play_button.disabled = true
+	# Casting starts the tile-targeting phase. Hide the whole hand so card art
+	# cannot cover board tiles or intercept clicks while the player aims.
+	set_targeting_active(true)
 	card_play_requested.emit(card_by_button[selected_card])
+
+
+func set_targeting_active(active: bool) -> void:
+	targeting_active = active
+	if active:
+		actions.hide()
+	for card: TextureButton in cards:
+		card.visible = not active
 
 func _fan_slot(card: TextureButton) -> float:
 	return cards.find(card) - (cards.size() - 1) / 2.0
@@ -175,7 +190,7 @@ func _on_card_exit(card: TextureButton) -> void:
 
 # Selecting a card
 func _select_card(card: TextureButton) -> void:
-	if selected_card != null:
+	if selected_card != null or targeting_active:
 		return
 	card_sounds.play_pull()
 	selected_card = card
@@ -193,6 +208,7 @@ func _return_card() -> void:
 	var card := selected_card
 	if card == null:
 		return
+	set_targeting_active(false)
 	card_sounds.play_back()
 	selected_card = null
 	actions.hide()

@@ -3,6 +3,7 @@ class_name MapCharacter extends Sprite2D
 enum Team { PLAYER, ENEMY }
 
 signal died
+signal health_changed
 
 static var NUMBER_OF_CHARACTERS: int = 0
 
@@ -26,7 +27,10 @@ func take_damage(amount: int) -> void:
 	if is_dead:
 		print(team, " is dead")
 		return
-	hp = max(hp - amount, 0)
+	if amount <= 0:
+		return
+	hp = maxi(hp - amount, 0)
+	health_changed.emit()
 	print("Character ", id, " took ", amount, " damage, hp: ", hp)
 	if hp == 0:
 		is_dead = true

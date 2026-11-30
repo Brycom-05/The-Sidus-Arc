@@ -14,12 +14,10 @@ func get_area_radius() -> int:
 	return area_radius
 
 func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
-	var targets: Array[Vector2i] = []
-	for cell in map.get_cells_in_range(caster.get_tile(), max_attack_range):
-		var occupant: MapCharacter = map.get_character_at(cell) # check typing
-		if occupant != null and caster.is_enemy_of(occupant):
-			targets.append(cell)
-	return targets
+	# Attack cards target a tile, not a character. This lets the caster aim at
+	# empty tiles and makes area attacks useful even when no enemy is nearby.
+	# DamageEffect still checks occupants when the effect resolves.
+	return map.get_cells_in_range(caster.get_tile(), max_attack_range)
 
 func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 	var map := HexMap.instance()

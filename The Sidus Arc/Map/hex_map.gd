@@ -14,7 +14,8 @@ const MOUNTAIN_SURFACE_SIZE := Vector2(708, 384)
 const MOUNTAIN_SURFACE_CENTER := Vector2(354, 218)
 const TILE_OUTLINE_COLOR := Color("24552c")
 const TILE_OUTLINE_SCREEN_WIDTH := 1.25
-const RANGE_COLOR := Color(0.9, 0.9, 1.0, 0.18)
+# Green tint marks every square the selected card can target.
+const RANGE_COLOR := Color(0.25, 0.9, 0.4, 0.3)
 
 static var _instance: HexMap
 

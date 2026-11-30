@@ -29,6 +29,10 @@ func bind(p_hand_ui: Control, p_player: PlayerCharacter) -> void:
 
 # begin targeting
 func _begin_targeting(card: Card) -> void:
+	if card == null or not is_instance_valid(player):
+		return
+	if not PlayerStateMachine.instance().get_player_can_place_cards():
+		return
 	print("begin targeting")
 	pending_card = card
 	valid_targets = card.get_valid_targets(player, HexMap.instance())
@@ -38,6 +42,8 @@ func _begin_targeting(card: Card) -> void:
 		hand_ui.cancel_selection()
 		return
 	HexMap.instance().set_range_cells(valid_targets)
+	if is_instance_valid(hand_ui) and hand_ui.has_method("set_targeting_active"):
+		hand_ui.call("set_targeting_active", true)
 	_hover_cell = Vector2i(-1, -1)
 
 # Update hover marker when cursor moves to a new tile
@@ -68,15 +74,13 @@ func _update_hover(cell: Vector2i) -> void:
 
 # handle other key presses and mouse clicks
 func _unhandled_input(event: InputEvent) -> void:
-	# clicking
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cell := HexMap.instance().cell_under_mouse()
-		print("click received, pending card: ", pending_card)
-		# invalid click still keeps targeting phase, so player can try again
-		if CardController.instance().play_card(pending_card, player, hand, cell):
-			get_viewport().set_input_as_handled()
 	if pending_card == null:
 		return
+	# Clicking an invalid square leaves targeting active so the player can retry.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cell := HexMap.instance().cell_under_mouse()
+		if CardController.instance().play_card(pending_card, player, hand, cell):
+			get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_cancel"):
 		hand_ui.cancel_selection()
 		return
@@ -94,3 +98,5 @@ func _clear_targeting() -> void:
 	var map := HexMap.instance()
 	map.clear_range()
 	map.clear_hover()
+	if is_instance_valid(hand_ui) and hand_ui.has_method("set_targeting_active"):
+		hand_ui.call("set_targeting_active", false)
