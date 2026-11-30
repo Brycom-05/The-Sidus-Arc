@@ -25,7 +25,7 @@ static var CARDS: Dictionary = {
 	
 	2: {
 		"title": "mana blast",
-		"mana_cost": 1,
+		"mana_cost": 2,
 		"capabilities": [
 			{"type": "attack", "attack_range": 2, "damage": 1, "animation": SpellAnimation.Kind.MANA},
 		],

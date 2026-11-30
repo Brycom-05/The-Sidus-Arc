@@ -2,6 +2,8 @@ class_name BattleController extends RefCounted
 
 static var _instance: BattleController = null
 
+signal level_completed
+
 var _resolving := false
 
 var resolution_card_effects: Array[CharacterEffectTuple] = []
@@ -39,6 +41,7 @@ func next_turn() -> void:
 # 4. Reveal and start planning
 func _begin_turn(draw: bool) -> void:
 	TurnManager.instance().next_turn()
+	PlayerStateMachine.instance().reset_free_move()
 	var player := _get_player()
 	if player == null:
 		printerr("No player character on the map")
@@ -73,15 +76,12 @@ func continue_turn() -> void:
 func end_turn() -> void:
 	var status: int = cleanup_phase()
 	
-	if status == 1 or status == -1:
-		# TODO: Win/Loss stuff
-		# temporary win/loss announcement
-		if status == 1:
-			print("Level won")
-			return
-		if status == -1:
-			print("Level lost")
-			return
+	if status == 1:
+		print("Level won")
+		level_completed.emit()
+		return
+	if status == -1:
+		print("Level lost")
 		return
 	
 	next_turn()
@@ -90,7 +90,7 @@ func end_turn() -> void:
 func reveal_phase() -> void:
 	var card_effects: Array[CardEffect] = []
 	# TODO: Potentially priority system for AI's if they depend on one another
-	for character: MapCharacter in HexMap.instance().get_characters():
+	for character: MapCharacter in HexMap.instance().get_characters().duplicate():
 		if character is EnemyCharacter:
 			(character as EnemyCharacter).pick_move()
 		#var enemy_character: EnemyCharacter = character
@@ -104,11 +104,12 @@ func reveal_phase() -> void:
 func plan_phase_start() -> void:
 	# TODO: Refresh player cards here
 	PlayerStateMachine.instance().set_player_can_place_cards(true)
+	UIController.instance().refresh_free_move_button()
 
 func plan_phase_end() -> void:
 	# TODO: Get moves here
-	
 	PlayerStateMachine.instance().set_player_can_place_cards(false)
+	UIController.instance().refresh_free_move_button()
 
 ## Both mages attempt their committed movements. Card effects scheduled to impact 
 ## that round are resolved using the resulting positions. Damage is calculated and applied simultaneously.
@@ -117,21 +118,21 @@ func resolution_phase() -> void:
 		return
 	#UIController.instance().card_effect_animation_ended.connect(play_next_card_effect)
 	resolution_card_effects.clear()
-	# Movement first
+	# Resolve movement before damage so a character can dodge a telegraphed attack.
 	for character: MapCharacter in HexMap.instance().get_characters():
 		var card_effects: Array[CardEffect] = character.get_card_effects()
 		for effect: CardEffect in card_effects:
-			if effect is MoveEffect:
+			if effect is not MoveEffect:
 				continue
 			resolution_card_effects.push_back(CharacterEffectTuple.new(
 				character, effect
 			))
 	
-	# Then rest
+	# Resolve attacks and other non-movement effects after all movement intents.
 	for character: MapCharacter in HexMap.instance().get_characters():
 		var card_effects: Array[CardEffect] = character.get_card_effects()
 		for effect: CardEffect in card_effects:
-			if effect is not MoveEffect:
+			if effect is MoveEffect:
 				continue
 			resolution_card_effects.push_back(CharacterEffectTuple.new(
 				character, effect
@@ -163,6 +164,6 @@ func cleanup_phase() -> int:
 	if player == null or player.is_dead:
 		return -1
 	for character: MapCharacter in HexMap.instance().get_characters():
-		if character is EnemyCharacter: 
+		if character.team == MapCharacter.Team.ENEMY:
 			return 0
 	return 1

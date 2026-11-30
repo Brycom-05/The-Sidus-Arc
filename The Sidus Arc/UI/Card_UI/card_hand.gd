@@ -69,6 +69,7 @@ func _build_cards() -> void:
 	movements.clear()
 	selected_card = null
 	hovered_card = null
+	targeting_active = false
 	actions.hide()
 	
 	for card_data in hand.hand:
@@ -90,12 +91,28 @@ func _make_card_button(card_data: Card) -> TextureButton:
 	button.size = CARD_SIZE	
 	button.pivot_offset = Vector2(CARD_SIZE.x / 2.0, CARD_SIZE.y)
 	button.accessibility_name = card_data.get_title()
+	button.tooltip_text = _card_tooltip(card_data)
 	button.mouse_entered.connect(_on_card_hover.bind(button))
 	button.mouse_exited.connect(_on_card_exit.bind(button))
 	button.pressed.connect(_select_card.bind(button))
 	button.gui_input.connect(_on_card_input.bind(button))
 	_add_card_labels(button, card_data)
 	return button
+
+# Short rules text makes the changed range and damage profiles discoverable on hover.
+func _card_tooltip(card_data: Card) -> String:
+	match card_data.get_title():
+		"fireball":
+			return "3 mana | Range 2\n2 damage to the target tile, 1 damage to adjacent tiles. Requires line of sight."
+		"mana blast":
+			return "2 mana | Range 2\n2 damage to one tile; +1 damage when the target is adjacent after movement. Requires line of sight."
+		"ice blast":
+			return "2 mana | Range 4\n1 damage to one tile. Longest-range attack. Requires line of sight."
+		"wind blast":
+			return "1 mana | Range 3\n1 damage to one tile. Cheap medium-range attack. Requires line of sight."
+		"dash":
+			return "1 mana | Move up to 2 hexes."
+	return card_data.get_title().capitalize()
 
 # grabs the art for the card
 func _art_for(card_data: Card) -> Texture2D:
@@ -120,8 +137,21 @@ func _update_play_button() -> void:
 func _play_selected() -> void:
 	if selected_card == null:
 		return
+	if not PlayerStateMachine.instance().get_player_can_place_cards():
+		return
 	play_button.disabled = true
+	# Casting starts the tile-targeting phase. Hide the whole hand so card art
+	# cannot cover board tiles or intercept clicks while the player aims.
+	set_targeting_active(true)
 	card_play_requested.emit(card_by_button[selected_card])
+
+
+func set_targeting_active(active: bool) -> void:
+	targeting_active = active
+	if active:
+		actions.hide()
+	for card: TextureButton in cards:
+		card.visible = not active
 
 func _fan_slot(card: TextureButton) -> float:
 	return cards.find(card) - (cards.size() - 1) / 2.0

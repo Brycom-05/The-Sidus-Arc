@@ -20,7 +20,7 @@ func _init(
 	
 func get_affected_cells() -> Array[Vector2i]:
 	return target_cells
-	
+
 func apply() -> void:
 	# a caster that died during the turn cannot finish its attack
 	if not is_instance_valid(source) or source.is_dead or target_cells.is_empty():
@@ -44,7 +44,17 @@ func _damage_targets(map: HexMap) -> void:
 		var target := map.get_character_at(cell)
 		if target == null or not source.is_enemy_of(target):
 			continue
+		var base_damage := float(damage_by_cell.get(cell, amount))
+		if cell == center_cell and adjacent_bonus > 0.0 and close_range_cells.has(cell):
+			base_damage += adjacent_bonus
 		var text_position := target.global_position + FLOAT_OFFSET
+		var applied_damage := target.get_damage_after_defenses(base_damage)
 		target.flash_hit()
-		map.spawn_floating_text(text_position, "-%d" % amount, DAMAGE_COLOR)
-		target.take_damage(amount)
+		var damage_text := "BLOCKED" if applied_damage <= 0.0 else "-" + _format_damage(applied_damage)
+		map.spawn_floating_text(text_position, damage_text, DAMAGE_COLOR)
+		target.take_damage(applied_damage)
+
+func _format_damage(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(roundi(value))
+	return "%.2f" % value

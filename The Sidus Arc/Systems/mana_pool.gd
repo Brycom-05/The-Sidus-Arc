@@ -20,16 +20,12 @@ func get_max_mana() -> float:
 # param [mana_cost]: mana cost to play a card
 func deplete_mana(mana_cost: float) -> void:
 	if can_play_card(mana_cost):
-		_mana_pool -= mana_cost
+		_mana_pool = maxf(_mana_pool - mana_cost, 0.0)
 		update_mana_ui.emit()
-	
-# Determines if a card can be played
-# param [mana_cost]: mana cost to play a card
+
+# Determines if a card can be played.
 func can_play_card(mana_cost: float) -> bool:
-	if (mana_cost > _mana_pool):
-		return false
-	else:
-		return true
+	return mana_cost >= 0.0 and mana_cost <= _mana_pool
 
 func recharge_mana() -> void:
 	if _mana_pool >= _max_mana:

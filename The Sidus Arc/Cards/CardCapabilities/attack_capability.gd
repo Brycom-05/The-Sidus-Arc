@@ -1,7 +1,7 @@
 class_name AttackCapability extends CardCapability
 
 var max_attack_range: int
-var damage: int
+var damage: float
 var area_radius: int
 var _animation: SpellAnimation.Kind
 
@@ -22,10 +22,10 @@ func get_cast_range() -> int:
 	return max_attack_range
 
 func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
+	# Attacks target tiles (including empty tiles), but cannot pass through mountains.
 	var targets: Array[Vector2i] = []
-	for cell in map.get_cells_in_range(caster.get_tile(), max_attack_range):
-		var occupant: MapCharacter = map.get_character_at(cell) # check typing
-		if occupant != null and caster.is_enemy_of(occupant):
+	for cell: Vector2i in map.get_cells_in_range(caster.get_tile(), max_attack_range):
+		if map.has_line_of_sight(caster.get_tile(), cell):
 			targets.append(cell)
 	return targets
 
