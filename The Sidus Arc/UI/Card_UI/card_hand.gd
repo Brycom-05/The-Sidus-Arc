@@ -82,10 +82,26 @@ func _make_card_button(card_data: Card) -> TextureButton:
 	button.size = CARD_SIZE	
 	button.pivot_offset = Vector2(CARD_SIZE.x / 2.0, CARD_SIZE.y)
 	button.accessibility_name = card_data.get_title()
+	button.tooltip_text = _card_tooltip(card_data)
 	button.mouse_entered.connect(_on_card_hover.bind(button))
 	button.mouse_exited.connect(_on_card_exit.bind(button))
 	button.pressed.connect(_select_card.bind(button))
 	return button
+
+# Short rules text makes the changed range and damage profiles discoverable on hover.
+func _card_tooltip(card_data: Card) -> String:
+	match card_data.get_title():
+		"fireball":
+			return "3 mana | Range 2\n2 damage to the target tile, 1 damage to adjacent tiles. Requires line of sight."
+		"mana blast":
+			return "2 mana | Range 2\n2 damage to one tile; +1 damage when the target is adjacent after movement. Requires line of sight."
+		"ice blast":
+			return "2 mana | Range 4\n1 damage to one tile. Longest-range attack. Requires line of sight."
+		"wind blast":
+			return "1 mana | Range 3\n1 damage to one tile. Cheap medium-range attack. Requires line of sight."
+		"dash":
+			return "1 mana | Move up to 2 hexes."
+	return card_data.get_title().capitalize()
 
 # grabs the art for the card
 func _art_for(card_data: Card) -> Texture2D:

@@ -41,6 +41,7 @@ func next_turn() -> void:
 # 4. Reveal and start planning
 func _begin_turn(draw: bool) -> void:
 	TurnManager.instance().next_turn()
+	PlayerStateMachine.instance().reset_free_move()
 	var player := _get_player()
 	if player == null:
 		printerr("No player character on the map")
@@ -54,7 +55,7 @@ func _begin_turn(draw: bool) -> void:
 	
 	if draw:
 		player.mana_pool.recharge_mana()
-	
+	HexMap.instance().clear_player_action_indicators()
 	UIController.instance().show_player_hand(player)
 	reveal_phase()
 	plan_phase_start()
@@ -89,7 +90,7 @@ func end_turn() -> void:
 func reveal_phase() -> void:
 	var card_effects: Array[CardEffect] = []
 	# TODO: Potentially priority system for AI's if they depend on one another
-	for character: MapCharacter in HexMap.instance().get_characters():
+	for character: MapCharacter in HexMap.instance().get_characters().duplicate():
 		if character is EnemyCharacter:
 			(character as EnemyCharacter).pick_move()
 		#var enemy_character: EnemyCharacter = character
@@ -103,11 +104,12 @@ func reveal_phase() -> void:
 func plan_phase_start() -> void:
 	# TODO: Refresh player cards here
 	PlayerStateMachine.instance().set_player_can_place_cards(true)
+	UIController.instance().refresh_free_move_button()
 
 func plan_phase_end() -> void:
 	# TODO: Get moves here
-	
 	PlayerStateMachine.instance().set_player_can_place_cards(false)
+	UIController.instance().refresh_free_move_button()
 
 ## Both mages attempt their committed movements. Card effects scheduled to impact 
 ## that round are resolved using the resulting positions. Damage is calculated and applied simultaneously.
@@ -162,6 +164,6 @@ func cleanup_phase() -> int:
 	if player == null or player.is_dead:
 		return -1
 	for character: MapCharacter in HexMap.instance().get_characters():
-		if character is EnemyCharacter: 
+		if character.team == MapCharacter.Team.ENEMY:
 			return 0
 	return 1

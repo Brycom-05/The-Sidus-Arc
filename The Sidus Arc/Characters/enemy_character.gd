@@ -1,7 +1,7 @@
 class_name EnemyCharacter extends MapCharacter
 
 # Player cards deal 1-2 damage, so enemies should fall in roughly 2-4 hits.
-const ENEMY_MAX_HP := 4
+const ENEMY_MAX_HP := 4.0
 
 var _hand: Hand
 

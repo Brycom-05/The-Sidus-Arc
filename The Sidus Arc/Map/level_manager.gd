@@ -83,11 +83,19 @@ func _generate_level_map(data: LevelData) -> void:
 	reserved.append_array(data.enemy_starts)
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
 		reserved.append(data.boss_start)
+		# Keep the boss's immediate neighborhood free of random mountains.
+		# This prevents the boss from spawning boxed in or with its sprite/
+		# attack lanes pressed directly against an obstacle.
+		for neighbor: Vector2i in hex_map.base_layer.get_surrounding_cells(data.boss_start):
+			if not reserved.has(neighbor):
+				reserved.append(neighbor)
+	reserved.append_array(data.ward_starts)
 	hex_map.generate_map(data.tile_sources, data.tile_coords, reserved)
 
 
 func clear_level() -> void:
 	hex_map.clear_enemy_moves()
+	hex_map.clear_player_action_indicators()
 	hex_map.clear_range()
 	hex_map.clear_hover()
 	for character: MapCharacter in hex_map.get_characters().duplicate():
@@ -118,11 +126,19 @@ func load_level(index: int) -> void:
 		hex_map.add_character(enemy)
 		hex_map.place_character(enemy, cell)
 
+	var ward_crystals: Array[WardCrystal] = []
+	for cell: Vector2i in data.ward_starts:
+		var crystal := WardCrystal.new()
+		hex_map.add_character(crystal)
+		hex_map.place_character(crystal, cell)
+		ward_crystals.append(crystal)
+
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
 		var empty_boss_deck: Array[Card] = []
 		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture)
 		hex_map.add_character(boss)
 		hex_map.place_character(boss, data.boss_start)
+		boss.set_ward_crystals(ward_crystals)
 	
 	var hand_ui := get_tree().get_first_node_in_group("card_hand")
 	print("hand_ui: ", hand_ui)
