@@ -4,6 +4,6 @@ class_name CardEffect extends RefCounted
 func get_affected_cells() -> Array[Vector2i]:
 	return []
 
-# Changes the game state. Effects may wait for their animation.
+# Changes the game state
 func apply() -> void:
 	pass

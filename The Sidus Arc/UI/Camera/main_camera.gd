@@ -6,25 +6,11 @@ const ZOOM_VELOCITY: float = 1.8
 const ZOOM_BOUNDS := Vector2(0.25, 1.3)
 
 var last_mouse_pos: Vector2
-var _shake_tween: Tween
-var _resting_offset: Vector2
 
 func center_on_map() -> void:
 	global_position = HexMap.instance().get_map_bounds().get_center()
 	reset_smoothing()
 	force_update_scroll()
-
-func shake() -> void:
-	if _shake_tween != null and _shake_tween.is_running():
-		_shake_tween.kill()
-	else:
-		_resting_offset = offset
-	_shake_tween = create_tween()
-	var intensity := Vector2(6.0, 3.0) / zoom
-	_shake_tween.tween_property(self, "offset", _resting_offset + intensity, 0.035)
-	_shake_tween.tween_property(self, "offset", _resting_offset - intensity * 0.75, 0.045)
-	_shake_tween.tween_property(self, "offset", _resting_offset + intensity * 0.35, 0.045)
-	_shake_tween.tween_property(self, "offset", _resting_offset, 0.065)
 
 func _process(delta: float) -> void:
 	
