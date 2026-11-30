@@ -16,3 +16,7 @@ func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 # Build move effect
 func build_effect(caster: MapCharacter, destination: Vector2i) -> CardEffect:
 	return MoveEffect.new(caster, destination)
+
+# Override from card_capability
+func get_summary() -> String:
+	return "Move %d" % _max_move_distance
