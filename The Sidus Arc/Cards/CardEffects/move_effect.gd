@@ -1,7 +1,6 @@
 class_name MoveEffect extends CardEffect
 
 const MOVE_DURATION := 0.25
-const DashTrail := preload("res://Cards/CardEffects/dash_trail.gd")
 
 var character: MapCharacter
 var destination: Vector2i
@@ -31,11 +30,6 @@ func apply() -> void:
 	var end_position := character.global_position
 	
 	character.global_position = start_position
-	var trail := DashTrail.new()
-	map.add_child(trail)
-	trail.start(start_position, end_position)
-	var tween := map.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(character, "global_position", end_position, MOVE_DURATION)
-	tween.tween_method(trail.update_progress, 0.0, 1.0, MOVE_DURATION)
-	await tween.finished
-	trail.queue_free()
+	var tween := character.create_tween()
+	tween.tween_property(character, "global_position", end_position, MOVE_DURATION) \
+	.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

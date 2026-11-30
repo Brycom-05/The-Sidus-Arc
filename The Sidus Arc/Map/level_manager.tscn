@@ -17,34 +17,9 @@ levels = Array[ExtResource("2_iv5we")]([ExtResource("3_2swdv"), ExtResource("4_0
 intro_cutscene = ExtResource("6_0u3qb")
 
 [node name="BackgroundArt" type="Sprite2D" parent="." unique_id=871709191]
-visible = false
 position = Vector2(902, 344.49994)
 scale = Vector2(2.8398304, 2.134756)
 texture = ExtResource("10_jfkpf")
-
-[node name="StageOneBackdrop" type="CanvasLayer" parent="."]
-layer = -1
-
-[node name="BackdropColor" type="ColorRect" parent="StageOneBackdrop"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.07, 0.06, 0.09, 1)
-
-[node name="Artwork" type="TextureRect" parent="StageOneBackdrop/BackdropColor"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("10_jfkpf")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="HexMap" parent="." unique_id=1209611969 instance=ExtResource("1_ce7a5")]
 
