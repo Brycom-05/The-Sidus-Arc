@@ -20,6 +20,10 @@ const MOVE_RANGE_COLOR := Color(0.2, 0.65, 1.0, 0.32)
 const MOVE_INDICATOR_COLOR := Color(0.15, 0.72, 1.0, 0.95)
 const ATTACK_INDICATOR_COLOR := Color(1.0, 0.58, 0.12, 0.32)
 
+# EnemyTelegraphs atlas: red-striped attack marker, blue-striped movement marker.
+const ENEMY_ATTACK_TELEGRAPH_ATLAS := Vector2i(0, 0)
+const ENEMY_MOVE_TELEGRAPH_ATLAS := Vector2i(1, 0)
+
 static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
@@ -211,8 +215,12 @@ func reveal_enemy_moves() -> void: # get card effects from character instead of 
 		if character is not EnemyCharacter:
 			continue
 		for effect: CardEffect in character.get_card_effects():
+			# Movement intents use the blue atlas tile; attacks retain the red one.
+			var atlas_coords := ENEMY_ATTACK_TELEGRAPH_ATLAS
+			if effect is MoveEffect:
+				atlas_coords = ENEMY_MOVE_TELEGRAPH_ATLAS
 			for cell: Vector2i in effect.get_affected_cells():
-				enemy_telegraph_layer.set_cell(cell, 0, Vector2i(0,0))
+				enemy_telegraph_layer.set_cell(cell, 0, atlas_coords)
 
 func clear_enemy_moves() -> void:
 	enemy_telegraph_layer.clear()
