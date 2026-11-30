@@ -38,6 +38,13 @@ func build_effect(caster: MapCharacter, target_cell: Vector2i) -> CardEffect:
 			cells.append(cell)
 	return DamageEffect.new(caster, cells, damage, _animation)
 
-# from parent card_capability
+# override from card_capability
 func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 	return map.get_cells_in_range(caster.get_tile(), max_attack_range)
+
+# override from card_capability
+func get_summary() -> String:
+	var text := "Dmg %d Rng %d" % [damage, max_attack_range]
+	if area_radius > 0:
+		text += "\nArea %d" % area_radius
+	return text

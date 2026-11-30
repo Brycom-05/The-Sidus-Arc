@@ -19,3 +19,7 @@ func get_area_radius() -> int:
 # Determines if a valid target is there for every tile the capability reaches
 func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 	return get_valid_targets(caster, map)
+
+# Short text shown on the card
+func get_summary() -> String:
+	return ""
