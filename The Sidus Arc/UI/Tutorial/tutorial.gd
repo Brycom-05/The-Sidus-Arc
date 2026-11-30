@@ -74,3 +74,7 @@ func end_tutorial() -> void:
 	visible = false
 	if can_player_place:
 		PlayerStateMachine.instance().set_player_can_place_cards(true)
+
+
+func _on_skip_button_pressed() -> void:
+	end_tutorial()
