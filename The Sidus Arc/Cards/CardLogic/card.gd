@@ -48,3 +48,7 @@ func get_area_radius() -> int:
 func get_reach(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 	var cap := get_primary_capability()
 	return cap.get_reach(caster, map) if cap else []
+
+func get_summary() -> String:
+	var cap := get_primary_capability()
+	return cap.get_summary() if cap else ""

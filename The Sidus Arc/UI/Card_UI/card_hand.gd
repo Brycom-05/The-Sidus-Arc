@@ -3,6 +3,8 @@ extends Control
 signal card_play_requested(card: Card)
 signal selection_cancelled
 
+const COST_COLOR := Color(0.55, 0.85, 1.0)
+const STATS_COLOR := Color.WHITE
 const CARD_SIZE := Vector2(150, 240)
 const CARD_SPACING := 70.0
 const FAN_ANGLE := 11.0
@@ -92,6 +94,7 @@ func _make_card_button(card_data: Card) -> TextureButton:
 	button.mouse_exited.connect(_on_card_exit.bind(button))
 	button.pressed.connect(_select_card.bind(button))
 	button.gui_input.connect(_on_card_input.bind(button))
+	_add_card_labels(button, card_data)
 	return button
 
 # grabs the art for the card
@@ -329,3 +332,27 @@ func on_card_played(card: Card) -> void:
 # Let the player to cancel selection
 func cancel_selection() -> void:
 	_return_card()
+
+# Puts mana cost and stats on top of the card art
+func _add_card_labels(button: TextureButton, card_data: Card) -> void:
+	var cost := _make_label("%d" % card_data.get_mana_cost(), COST_COLOR, 22)
+	cost.position = Vector2(0, 4)
+	cost.size = Vector2(38, 38)
+	button.add_child(cost)
+	
+	var stats := _make_label(card_data.get_summary(), STATS_COLOR, 15)
+	stats.position = Vector2(0, CARD_SIZE.y - 100)
+	stats.size = Vector2(CARD_SIZE.x, 56)
+	stats.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	button.add_child(stats)
+
+func _make_label(text: String, color: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 4)
+	return label
