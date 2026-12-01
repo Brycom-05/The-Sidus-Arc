@@ -15,7 +15,7 @@ func _ready() -> void:
 	
 func _on_start_game() -> void:
 	main_menu.queue_free()
-	level_manager.start_level(0)
+	level_manager.start_level(1)
 	ui_controller.show()
 	$UIController/MainCamera.center_on_map()
 	level_manager.show()

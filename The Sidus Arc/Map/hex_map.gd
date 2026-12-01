@@ -28,9 +28,6 @@ static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
 var timer: Timer
-var _tile_outlines: Node2D
-var _outline_segments := PackedVector2Array()
-var _outline_canvas_scale := 0.0
 var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
 var _hover_colors: Dictionary[Vector2i, Color] = {}
@@ -48,16 +45,10 @@ static func instance() -> HexMap:
 
 func _ready() -> void:
 	_instance = self
-	# Draw after the tile layers, before characters added by the level manager.
-	_tile_outlines = Node2D.new()
-	_tile_outlines.name = "TileOutlines"
-	add_child(_tile_outlines)
-	_tile_outlines.draw.connect(_draw_tile_outlines)
 	_mountains = Node2D.new()
 	_mountains.name = "Mountains"
 	_mountains.y_sort_enabled = true
 	add_child(_mountains)
-	move_child(_mountains, _tile_outlines.get_index())
 	
 	# hover effects
 	_hover_overlay = Node2D.new()
@@ -73,72 +64,13 @@ func _ready() -> void:
 
 	generate_map()
 
-func _process(_delta: float) -> void:
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if not is_equal_approx(canvas_scale, _outline_canvas_scale):
-		_outline_canvas_scale = canvas_scale
-		_tile_outlines.queue_redraw()
-
-func _draw_tile_outlines() -> void:
-	# Compensate for camera zoom and map scale so borders cannot shrink away.
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if canvas_scale > 0.0 and not _outline_segments.is_empty():
-		_tile_outlines.draw_multiline(_outline_segments, TILE_OUTLINE_COLOR,
-			TILE_OUTLINE_SCREEN_WIDTH / canvas_scale, true)
-
-func _rebuild_tile_outlines() -> void:
-	_outline_segments.clear()
-	var half_size := Vector2(base_layer.tile_set.tile_size) / 2.0
-	# Flat-topped hexes used by this board's TileSet.
-	var corners := PackedVector2Array([
-		Vector2(-half_size.x, 0), Vector2(-half_size.x / 2.0, -half_size.y),
-		Vector2(half_size.x / 2.0, -half_size.y), Vector2(half_size.x, 0),
-		Vector2(half_size.x / 2.0, half_size.y), Vector2(-half_size.x / 2.0, half_size.y),
-	])
-	var edges := {}
-	for cell: Vector2i in base_layer.get_used_cells():
-		var center := base_layer.map_to_local(cell)
-		for i: int in range(corners.size()):
-			var a := base_layer.transform * (center + corners[i])
-			var b := base_layer.transform * (center + corners[(i + 1) % corners.size()])
-			if a.x > b.x or (a.x == b.x and a.y > b.y):
-				var swap := a
-				a = b
-				b = swap
-			var key := Vector4(a.x, a.y, b.x, b.y)
-			if not edges.has(key):
-				edges[key] = true
-				_outline_segments.append(a)
-				_outline_segments.append(b)
-	_tile_outlines.queue_redraw()
-
 func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], reserved_cells: Array[Vector2i] = []) -> void:
 	base_layer.clear()
 	for x: int in range(0, DEFAULT_MAP_SIZE.x):
 		for y: int in range(0, DEFAULT_MAP_SIZE.y):
 			var cell := Vector2i(x, y)
 			base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
-	_rebuild_tile_outlines()
 	_generate_mountains(reserved_cells)
-
-	# For testing
-	#var deck := CardDatabase.create_deck_from_ids([2])
-	#
-	#var player := PlayerCharacter.new(deck)
-	#var enemy := EnemyCharacter.new(deck)
-	#
-	#add_character(player)
-	#add_character(enemy)
-	#
-	#place_character(player, Vector2i(0, 0))
-	#place_character(enemy, Vector2i(4, 5))
-	#
-	#timer = Timer.new()
-	#timer.one_shot = true
-	#timer.timeout.connect(test_env)
-	#add_child(timer)
-	#timer.start(2)
-	
 
 func _generate_mountains(reserved_cells: Array[Vector2i] = []) -> void:
 	if reserved_cells.is_empty():
