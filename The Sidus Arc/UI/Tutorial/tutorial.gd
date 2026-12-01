@@ -9,6 +9,8 @@ const tutorial: Array[String] = [
 	"Here is your hand. You will draw a card per turn. You can cast a spell by clicking on the card and then selecting a tile and pressing cast.",
 	"Each card may have some amount of capabilities. That can be an attack, or a movement.",
 	
+	"Here you can move 1 tile for free every round.",
+	
 	"Click here when you are finished with your turn.",
 	
 	"A hex with a red highlight on it is dangerous, an enemy will attack it.",
@@ -21,7 +23,8 @@ const box_locations: Array[Vector2] = [
 	Vector2(400, 520),
 	Vector2(400, 520),
 	
-	Vector2(800, 520),
+	Vector2(800, 480),
+	Vector2(830, 480),
 	
 	Vector2(400, 375),
 	Vector2(400, 375),
@@ -71,3 +74,7 @@ func end_tutorial() -> void:
 	visible = false
 	if can_player_place:
 		PlayerStateMachine.instance().set_player_can_place_cards(true)
+
+
+func _on_skip_button_pressed() -> void:
+	end_tutorial()

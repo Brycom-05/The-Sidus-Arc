@@ -41,3 +41,5 @@ offset_top = 20.0
 offset_bottom = 60.0
 grow_horizontal = 0
 text = "Skip"
+
+[connection signal="pressed" from="SkipButton" to="." method="_on_skip_button_pressed"]

@@ -44,8 +44,9 @@ func play_card(card: Card, caster: MapCharacter, hand: Hand, target_cell: Vector
 		return false
 	print("play_card: resolving ", card.get_title(), " on ", target_cell)
 	caster.mana_pool.deplete_mana(card.get_mana_cost())
-	caster.mana_pool.mana_changed()
 	caster.queue_effect(effect)# using queue for effects now
+	if caster is PlayerCharacter:
+		HexMap.instance().refresh_player_action_indicators(caster as PlayerCharacter)
 	hand.remove_card(card)
 	card_played.emit(card)
 	return true
