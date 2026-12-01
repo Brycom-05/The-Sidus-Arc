@@ -6,12 +6,11 @@ class_name HexMap extends Node2D
 const DEFAULT_MAP_SIZE := Vector2i(12, 8)
 const PLAYER_START_CELL := Vector2i(0, DEFAULT_MAP_SIZE.y - 1)
 const MOUNTAIN_COUNT := 10
-const MOUNTAIN_TEXTURE: Texture2D = preload("res://Map/Map_Assets/StageOne/mountain_tile.png")
-const MOUNTAIN_SHADER: Shader = preload("res://Map/mountain_tile.gdshader")
-# Crop the supplied image's padding and fit its grass surface to a 64 x 32 hex.
-const MOUNTAIN_REGION := Rect2(273, 350, 708, 512)
-const MOUNTAIN_SURFACE_SIZE := Vector2(708, 384)
-const MOUNTAIN_SURFACE_CENTER := Vector2(354, 218)
+const MOUNTAIN_TEXTURE: Array[Texture2D] = [
+	preload("res://Map/Map_Assets/StageOne/tree1.png"),
+	preload("res://Map/Map_Assets/StageOne/tree2.png"),
+]
+const MOUNTAIN_OFFSET := Vector2(0, -6)
 const TILE_OUTLINE_COLOR := Color("24552c")
 const TILE_OUTLINE_SCREEN_WIDTH := 1.25
 const RANGE_COLOR := Color(0.9, 0.9, 1.0, 0.18)
@@ -134,22 +133,15 @@ func _generate_mountains(reserved_cells: Array[Vector2i] = []) -> void:
 		if not reserved_cells.has(cell) and can_place_character(null, cell):
 			candidates.append(cell)
 	candidates.shuffle()
-	var mountain_material := ShaderMaterial.new()
-	mountain_material.shader = MOUNTAIN_SHADER
 	for i: int in range(mini(MOUNTAIN_COUNT, candidates.size())):
 		var cell := candidates[i]
 		mountain_cells[cell] = true
 		var mountain := Sprite2D.new()
 		mountain.name = "Mountain_%s_%s" % [cell.x, cell.y]
-		mountain.texture = MOUNTAIN_TEXTURE
-		mountain.region_enabled = true
-		mountain.region_rect = MOUNTAIN_REGION
-		mountain.centered = false
-		mountain.offset = -MOUNTAIN_SURFACE_CENTER
-		mountain.scale = Vector2(base_layer.tile_set.tile_size) / MOUNTAIN_SURFACE_SIZE
+		mountain.texture = MOUNTAIN_TEXTURE.pick_random()
 		mountain.position = base_layer.map_to_local(cell)
+		mountain.offset = MOUNTAIN_OFFSET
 		mountain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		mountain.material = mountain_material
 		_mountains.add_child(mountain)
 	_mountains.transform = base_layer.transform
 
