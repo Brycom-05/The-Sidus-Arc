@@ -51,8 +51,8 @@ func _ready() -> void:
 	# Draw after the tile layers, before characters added by the level manager.
 	_tile_outlines = Node2D.new()
 	_tile_outlines.name = "TileOutlines"
-	add_child(_tile_outlines)
-	_tile_outlines.draw.connect(_draw_tile_outlines)
+	#add_child(_tile_outlines)
+	#_tile_outlines.draw.connect(_draw_tile_outlines)
 	_mountains = Node2D.new()
 	_mountains.name = "Mountains"
 	_mountains.y_sort_enabled = true
