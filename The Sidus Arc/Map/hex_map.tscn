@@ -208,7 +208,6 @@ tile_map_data = PackedByteArray("AAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAQAAAAAAAA
 tile_set = SubResource("TileSet_uspy6")
 
 [node name="EnemyTelegraphs" type="TileMapLayer" parent="." unique_id=1055242830]
-modulate = Color(1, 1, 1, 1)
 self_modulate = Color(1, 1, 1, 0.65882355)
 y_sort_enabled = true
 texture_filter = 1
