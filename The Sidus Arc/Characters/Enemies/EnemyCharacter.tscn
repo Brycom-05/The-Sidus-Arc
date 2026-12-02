@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://d8rpho4j8spu"]
+
+[ext_resource type="PackedScene" uid="uid://btpihhw8httuu" path="res://Characters/MapCharacter.tscn" id="1_8s1yb"]
+[ext_resource type="Script" uid="uid://bfy2tkb24b11u" path="res://Characters/Scripts/enemy_character.gd" id="2_gytvu"]
+
+[node name="EnemyCharacter" unique_id=1312354268 instance=ExtResource("1_8s1yb")]
+script = ExtResource("2_gytvu")
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=1606527077]
+animation = &"walk"

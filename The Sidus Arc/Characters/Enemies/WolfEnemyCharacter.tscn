@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://xkj2fmo0fnve"]
+
+[ext_resource type="PackedScene" uid="uid://d8rpho4j8spu" path="res://Characters/Enemies/EnemyCharacter.tscn" id="1_ecyvb"]
+[ext_resource type="Texture2D" uid="uid://ckvykkyinwmwa" path="res://UI/NPC_UI/wolfs.png" id="2_yu4yc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0s5sy"]
+atlas = ExtResource("2_yu4yc")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hhwwv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0s5sy")
+}],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0s5sy")
+}],
+"loop": 1,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0s5sy")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0s5sy")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[node name="WolfEnemyCharacter" unique_id=1312354268 instance=ExtResource("1_ecyvb")]
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=1606527077]
+sprite_frames = SubResource("SpriteFrames_hhwwv")

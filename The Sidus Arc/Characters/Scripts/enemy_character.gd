@@ -4,22 +4,20 @@ class_name EnemyCharacter extends MapCharacter
 const ENEMY_MAX_HP := 4.0
 
 var _hand: Hand
-
-func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
-	super()
+	
+func setup(p_deck: Deck) -> void:
 	team = Team.ENEMY
 	max_hp = ENEMY_MAX_HP
 	hp = max_hp
-	if sprite_texture == null:
-		modulate = Color(1, 0.4, 0.4)
-	else:
-		var sprite_size := texture.get_size() * scale
-		texture = sprite_texture
-		scale = Vector2.ONE * (sprite_size.x / texture.get_width())
-		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	
+
 	_hand = Hand.new(p_deck)
 	_hand.draw_starting_hand()
+
+func _ready() -> void:
+	super._ready()
+	team = Team.ENEMY
+	animated_sprite.scale = Vector2(0.5, 0.5)
+	play_animation(&"idle")
 
 # next turn we draw a card
 func next_turn() -> void:

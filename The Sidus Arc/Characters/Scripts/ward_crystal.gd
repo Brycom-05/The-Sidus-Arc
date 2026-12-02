@@ -9,7 +9,7 @@ func _init() -> void:
 	team = Team.ENEMY
 	max_hp = CRYSTAL_HP
 	hp = max_hp
-	texture = null
+	#texture = null
 	scale = Vector2.ONE * 0.9
 	name = "Ward Crystal"
 

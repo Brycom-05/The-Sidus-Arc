@@ -19,6 +19,10 @@ var cutscene_layer := CanvasLayer.new()
 var player: PlayerCharacter
 var hand: Hand # Added: Hand
 
+const PLAYER_CHARACTER_SCENE: PackedScene = preload("res://Characters/PlayerCharacter.tscn")
+# Enemy Character Scenes
+const WOLF_ENEMY_SCENE: PackedScene = preload("res://Characters/Enemies/WolfEnemyCharacter.tscn")
+
 func _ready() -> void:
 	cutscene_layer.layer = 100
 	add_child(cutscene_layer)
@@ -90,7 +94,7 @@ func _generate_level_map(data: LevelData) -> void:
 			if not reserved.has(neighbor):
 				reserved.append(neighbor)
 	reserved.append_array(data.ward_starts)
-	hex_map.generate_map(data.tile_sources, data.tile_coords, reserved)
+	hex_map.generate_map(data.tile_sources, data.tile_coords, data.obstacle_textures, reserved)
 
 
 func clear_level() -> void:
@@ -108,7 +112,8 @@ func load_level(index: int) -> void:
 	var data: LevelData = levels[index]
 
 	var deck := CardDatabase.create_deck_from_ids(STAGE_ONE_CARD_IDS)
-	player = PlayerCharacter.new(deck)
+	player = PLAYER_CHARACTER_SCENE.instantiate() as PlayerCharacter
+	player.setup(deck)
 	player.mana_pool = ManaPool.new(
 		STARTING_MANA,
 		MAX_MANA,
@@ -119,10 +124,8 @@ func load_level(index: int) -> void:
 	player.hand.draw_starting_hand() # Added: player draws starting hand at the start of level
 
 	for cell: Vector2i in data.enemy_starts:
-		var enemy := EnemyCharacter.new(
-			CardDatabase.create_deck_from_ids(data.enemy_deck_ids),
-			data.enemy_texture
-		)
+		var enemy := WOLF_ENEMY_SCENE.instantiate() as EnemyCharacter
+		enemy.setup(CardDatabase.create_deck_from_ids(data.enemy_deck_ids))
 		hex_map.add_character(enemy)
 		hex_map.place_character(enemy, cell)
 
@@ -133,12 +136,13 @@ func load_level(index: int) -> void:
 		hex_map.place_character(crystal, cell)
 		ward_crystals.append(crystal)
 
-	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
-		var empty_boss_deck: Array[Card] = []
-		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture)
-		hex_map.add_character(boss)
-		hex_map.place_character(boss, data.boss_start)
-		boss.set_ward_crystals(ward_crystals)
+	# TODO: create boss enemy
+	#if data.boss_start.x >= 0 and data.boss_start.y >= 0:
+		#var empty_boss_deck: Array[Card] = []
+		#var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture)
+		#hex_map.add_character(boss)
+		#hex_map.place_character(boss, data.boss_start)
+		#boss.set_ward_crystals(ward_crystals)
 	
 	var hand_ui := get_tree().get_first_node_in_group("card_hand")
 	print("hand_ui: ", hand_ui)

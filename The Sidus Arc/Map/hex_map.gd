@@ -6,10 +6,6 @@ class_name HexMap extends Node2D
 const DEFAULT_MAP_SIZE := Vector2i(12, 8)
 const PLAYER_START_CELL := Vector2i(0, DEFAULT_MAP_SIZE.y - 1)
 const MOUNTAIN_COUNT := 10
-const MOUNTAIN_TEXTURE: Array[Texture2D] = [
-	preload("res://Map/Map_Assets/StageOne/tree1.png"),
-	preload("res://Map/Map_Assets/StageOne/tree2.png"),
-]
 const MOUNTAIN_OFFSET := Vector2(0, -6)
 const TILE_OUTLINE_COLOR := Color("24552c")
 const TILE_OUTLINE_SCREEN_WIDTH := 1.25
@@ -50,8 +46,8 @@ func _ready() -> void:
 	# Draw after the tile layers, before characters added by the level manager.
 	_tile_outlines = Node2D.new()
 	_tile_outlines.name = "TileOutlines"
-	add_child(_tile_outlines)
-	_tile_outlines.draw.connect(_draw_tile_outlines)
+	#add_child(_tile_outlines)
+	#_tile_outlines.draw.connect(_draw_tile_outlines)
 	_mountains = Node2D.new()
 	_mountains.name = "Mountains"
 	_mountains.y_sort_enabled = true
@@ -111,14 +107,14 @@ func _rebuild_tile_outlines() -> void:
 				_outline_segments.append(b)
 	_tile_outlines.queue_redraw()
 
-func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], reserved_cells: Array[Vector2i] = []) -> void:
+func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], obstacle_textures: Array[Texture2D] = [], reserved_cells: Array[Vector2i] = []) -> void:
 	base_layer.clear()
 	for x: int in range(0, DEFAULT_MAP_SIZE.x):
 		for y: int in range(0, DEFAULT_MAP_SIZE.y):
 			var cell := Vector2i(x, y)
 			base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
 	_rebuild_tile_outlines()
-	_generate_mountains(reserved_cells)
+	_generate_mountains(reserved_cells, obstacle_textures)
 
 	# For testing
 	#var deck := CardDatabase.create_deck_from_ids([2])
@@ -139,7 +135,7 @@ func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [
 	#timer.start(2)
 	
 
-func _generate_mountains(reserved_cells: Array[Vector2i] = []) -> void:
+func _generate_mountains(reserved_cells: Array[Vector2i] = [], obstacle_textures: Array[Texture2D] = []) -> void:
 	if reserved_cells.is_empty():
 		reserved_cells = [PLAYER_START_CELL]
 	mountain_cells.clear()
@@ -156,7 +152,7 @@ func _generate_mountains(reserved_cells: Array[Vector2i] = []) -> void:
 		mountain_cells[cell] = true
 		var mountain := Sprite2D.new()
 		mountain.name = "Mountain_%s_%s" % [cell.x, cell.y]
-		mountain.texture = MOUNTAIN_TEXTURE.pick_random()
+		mountain.texture = obstacle_textures.pick_random()
 		mountain.position = base_layer.map_to_local(cell)
 		mountain.offset = MOUNTAIN_OFFSET
 		mountain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

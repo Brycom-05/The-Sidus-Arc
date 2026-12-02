@@ -36,13 +36,13 @@ var _last_announced_stance := -1
 var _stance_description_label: Label
 var _minion_texture: Texture2D
 
-func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
-	super(p_deck, sprite_texture)
-	max_hp = PHASE_ONE_HP
-	hp = max_hp
-	_minion_texture = sprite_texture
-	scale *= 1.5
-	modulate = BOSS_TINT
+#func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
+	#super(p_deck, sprite_texture)
+	#max_hp = PHASE_ONE_HP
+	#hp = max_hp
+	#_minion_texture = sprite_texture
+	#scale *= 1.5
+	#modulate = BOSS_TINT
 
 func _ready() -> void:
 	if not died.is_connected(_on_boss_died):
@@ -274,11 +274,11 @@ func _create_stance_description_label() -> void:
 	# consistent screen size, and position it just above the health bar.
 	var safe_scale := Vector2(maxf(absf(scale.x), 0.001), maxf(absf(scale.y), 0.001))
 	_stance_description_label.scale = Vector2(1.0 / safe_scale.x, 1.0 / safe_scale.y)
-	var sprite_top := get_rect().position.y * scale.y
-	_stance_description_label.position = Vector2(
-		-(_stance_description_label.size.x * 0.5) / safe_scale.x,
-		(sprite_top - 68.0) / safe_scale.y
-	)
+	#var sprite_top := get_rect().position.y * scale.y
+	#_stance_description_label.position = Vector2(
+		#-(_stance_description_label.size.x * 0.5) / safe_scale.x,
+		#(sprite_top - 68.0) / safe_scale.y
+	#)
 
 func _set_boss_stance(stance: int, map: HexMap) -> void:
 	_boss_stance = stance
