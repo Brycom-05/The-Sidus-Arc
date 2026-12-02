@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://cocnxvi53auw5" path="res://Map/Map_Assets/StageTwo/tile2.png" id="5_en68j"]
 [ext_resource type="Texture2D" uid="uid://cm5x7gdv5chbm" path="res://Map/Map_Assets/StageTwo/tile3.png" id="6_4l15i"]
 [ext_resource type="Texture2D" uid="uid://cihf543nesmhv" path="res://Map/Map_Assets/enemy_telegraphs.png" id="7_4l15i"]
+[ext_resource type="Texture2D" uid="uid://l5ksou4nrojk" path="res://Map/Map_Assets/StageThree/boss_ttle.png" id="8_boss_tile"]
+[ext_resource type="Texture2D" uid="uid://168xx7whjb6t" path="res://Map/Map_Assets/StageThree/cyrstal_tile.png" id="9_crystal_tile"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_efu5v"]
 texture = ExtResource("2_uspy6")
@@ -64,22 +66,40 @@ texture = ExtResource("5_en68j")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, 6)
+0:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iaihx"]
 texture = ExtResource("6_4l15i")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, 6)
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_boss_tile"]
+texture = ExtResource("8_boss_tile")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -8)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_crystal_tile"]
+texture = ExtResource("9_crystal_tile")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -8)
 
 [sub_resource type="TileSet" id="TileSet_uspy6"]
 tile_shape = 3
 tile_offset_axis = 1
 tile_size = Vector2i(64, 32)
+custom_data_layer_0/name = "blocks_movement"
+custom_data_layer_0/type = 1
 sources/1 = SubResource("TileSetAtlasSource_en68j")
 sources/0 = SubResource("TileSetAtlasSource_efu5v")
 sources/2 = SubResource("TileSetAtlasSource_bht3s")
 sources/3 = SubResource("TileSetAtlasSource_dh1ir")
 sources/4 = SubResource("TileSetAtlasSource_iaihx")
+sources/5 = SubResource("TileSetAtlasSource_boss_tile")
+sources/6 = SubResource("TileSetAtlasSource_crystal_tile")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vlxf1"]
 texture = ExtResource("7_4l15i")

@@ -14,14 +14,19 @@ signal level_completed
 
 @onready var hex_map: HexMap = $HexMap
 @onready var background_music: AudioStreamPlayer = $BackgroundMusic
+@onready var background_art: Sprite2D = $BackgroundArt
+@onready var stage_one_backdrop: CanvasLayer = $StageOneBackdrop
 
 var cutscene_layer := CanvasLayer.new()
 var player: PlayerCharacter
 var hand: Hand # Added: Hand
+var _show_stage_one_backdrop := true
 
 func _ready() -> void:
 	cutscene_layer.layer = 100
 	add_child(cutscene_layer)
+	visibility_changed.connect(_sync_background_visibility)
+	_sync_background_visibility()
 
 func play_cutscene(scene: PackedScene, keep_open: bool = false) -> Cutscene:
 	if scene == null:
@@ -40,7 +45,7 @@ func start_level(level: int) -> void:
 	if level < 0 or level >= levels.size():
 		return
 	if level > 0 or intro_cutscene == null:
-		_generate_level_map(levels[level])
+		_generate_level_map(level)
 
 	for i: int in range(level, levels.size()):
 		await _run_level(i)
@@ -56,7 +61,7 @@ func _run_level(i: int) -> void:
 		var intro: Cutscene = await play_cutscene(intro_cutscene, true)
 		if intro != null:
 			await intro.fade_to_black()
-			_generate_level_map(data)
+			_generate_level_map(i)
 			await intro.fade_from_black()
 			intro.queue_free()
 	await play_cutscene(data.before_cutscene)
@@ -70,7 +75,7 @@ func _run_level(i: int) -> void:
 	if i + 1 < levels.size():
 		if after != null:
 			await after.fade_to_black()
-		_generate_level_map(levels[i + 1])
+		_generate_level_map(i + 1)
 		if after != null:
 			await after.fade_from_black()
 
@@ -78,7 +83,15 @@ func _run_level(i: int) -> void:
 		after.queue_free()
 
 
-func _generate_level_map(data: LevelData) -> void:
+func _sync_background_visibility() -> void:
+	stage_one_backdrop.visible = _show_stage_one_backdrop and is_visible_in_tree()
+	background_art.visible = not _show_stage_one_backdrop
+
+
+func _generate_level_map(index: int) -> void:
+	_show_stage_one_backdrop = index == 0
+	_sync_background_visibility()
+	var data: LevelData = levels[index]
 	var reserved: Array[Vector2i] = [data.player_start]
 	reserved.append_array(data.enemy_starts)
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
@@ -90,7 +103,11 @@ func _generate_level_map(data: LevelData) -> void:
 			if not reserved.has(neighbor):
 				reserved.append(neighbor)
 	reserved.append_array(data.ward_starts)
-	hex_map.generate_map(data.tile_sources, data.tile_coords, reserved)
+	reserved.append_array(data.tile_source_overrides.keys())
+	hex_map.generate_map(
+		data.tile_sources, data.tile_coords, reserved, data.has_mountains,
+		data.tile_source_overrides, data.obstacle_tile_sources
+	)
 
 
 func clear_level() -> void:
@@ -123,19 +140,21 @@ func load_level(index: int) -> void:
 			CardDatabase.create_deck_from_ids(data.enemy_deck_ids),
 			data.enemy_texture
 		)
+		enemy.offset = data.enemy_sprite_offset
 		hex_map.add_character(enemy)
 		hex_map.place_character(enemy, cell)
 
 	var ward_crystals: Array[WardCrystal] = []
 	for cell: Vector2i in data.ward_starts:
-		var crystal := WardCrystal.new()
+		var crystal := WardCrystal.new(data.ward_texture)
+		crystal.flip_h = data.ward_flip_h
 		hex_map.add_character(crystal)
 		hex_map.place_character(crystal, cell)
 		ward_crystals.append(crystal)
 
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
 		var empty_boss_deck: Array[Card] = []
-		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture)
+		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture, data.boss_texture)
 		hex_map.add_character(boss)
 		hex_map.place_character(boss, data.boss_start)
 		boss.set_ward_crystals(ward_crystals)

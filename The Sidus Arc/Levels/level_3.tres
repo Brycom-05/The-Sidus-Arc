@@ -4,15 +4,27 @@
 [ext_resource type="Script" uid="uid://dboyocxbgumbj" path="res://Levels/level_data.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cfce8jhe75lm1" path="res://Cutscenes/cutscene_before_final_boss.tscn" id="2_before"]
 [ext_resource type="AudioStream" uid="uid://cpoetg84n0o3" path="res://Audio/BossFight/bossfight_backgroundmusic.mp3" id="3_music"]
+[ext_resource type="Texture2D" uid="uid://bp84hgm3r827w" path="res://UI/NPC_UI/boss.png" id="4_boss"]
+[ext_resource type="Texture2D" uid="uid://ceurgb4m5kia" path="res://UI/NPC_UI/snake.png" id="5_snake"]
 
 [resource]
 script = ExtResource("1_script")
 level_name = "FinalBoss"
 player_start = Vector2i(10, 4)
 boss_start = Vector2i(2, 4)
+boss_texture = ExtResource("4_boss")
 ward_starts = Array[Vector2i]([Vector2i(7, 2), Vector2i(7, 6)])
+ward_texture = ExtResource("5_snake")
+ward_flip_h = true
 background_music = ExtResource("3_music")
-tile_sources = Array[int]([2, 3, 4])
+tile_sources = Array[int]([5])
+tile_source_overrides = Dictionary[Vector2i, int]({
+Vector2i(1, 1): 6,
+Vector2i(10, 1): 6,
+Vector2i(1, 6): 6,
+Vector2i(10, 6): 6
+})
+has_mountains = false
 before_cutscene = ExtResource("2_before")
 after_cutscene = ExtResource("1_after")
 metadata/_custom_type_script = "uid://dboyocxbgumbj"

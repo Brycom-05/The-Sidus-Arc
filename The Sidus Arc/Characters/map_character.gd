@@ -65,12 +65,15 @@ func _draw() -> void:
 	draw_rect(fill_rect, get_health_bar_color())
 	draw_rect(bar_rect, Color(0.92, 0.94, 1.0, 0.95), false, 1.0 / maxf(scale_x, scale_y))
 
+	var label := get_health_bar_label()
+	if label.is_empty():
+		return
 	var font_size := maxi(8, roundi(9.0 / scale_y))
 	var label_position := Vector2(-bar_width * 0.5, bar_y - 2.0 / scale_y)
 	draw_string(
 		ThemeDB.fallback_font,
 		label_position,
-		get_health_bar_label(),
+		label,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		bar_width,
 		font_size,

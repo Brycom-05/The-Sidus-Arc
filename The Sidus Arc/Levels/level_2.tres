@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dboyocxbgumbj" path="res://Levels/level_data.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cuqehhuo0es5o" path="res://Cutscenes/cutscene_before_level_2.tscn" id="2_before"]
 [ext_resource type="AudioStream" uid="uid://q7csfx4wtydo" path="res://Audio/StageTwo/stage2_backgroundmusic.mp3" id="3_music"]
+[ext_resource type="Texture2D" uid="uid://dwbq5101d1ham" path="res://UI/NPC_UI/magma_monster.png" id="4_magma_monster"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,8 +12,12 @@ level_name = "Level2"
 player_start = Vector2i(7, 1)
 enemy_starts = Array[Vector2i]([Vector2i(2, 2), Vector2i(6, 7)])
 enemy_deck_ids = Array[int]([1, 1])
+enemy_texture = ExtResource("4_magma_monster")
+enemy_sprite_offset = Vector2(1, -28)
 background_music = ExtResource("3_music")
-tile_sources = Array[int]([2, 3, 4])
+tile_sources = Array[int]([2])
+obstacle_tile_sources = Array[int]([3, 4])
+has_mountains = false
 before_cutscene = ExtResource("2_before")
 after_cutscene = ExtResource("1_after")
 metadata/_custom_type_script = "uid://dboyocxbgumbj"
