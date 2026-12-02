@@ -112,14 +112,25 @@ func _rebuild_tile_outlines() -> void:
 				_outline_segments.append(b)
 	_tile_outlines.queue_redraw()
 
-func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], reserved_cells: Array[Vector2i] = []) -> void:
+func generate_map(
+	source_id: Array[int] = [0],
+	ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)],
+	reserved_cells: Array[Vector2i] = [],
+	has_mountains: bool = true,
+	tile_source_overrides: Dictionary[Vector2i, int] = {},
+	obstacle_tile_sources: Array[int] = []
+) -> void:
 	base_layer.clear()
 	for x: int in range(0, DEFAULT_MAP_SIZE.x):
 		for y: int in range(0, DEFAULT_MAP_SIZE.y):
 			var cell := Vector2i(x, y)
-			base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
+			if tile_source_overrides.has(cell):
+				base_layer.set_cell(cell, tile_source_overrides[cell], Vector2i.ZERO)
+			else:
+				base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
+	_generate_tile_obstacles(obstacle_tile_sources, reserved_cells)
 	_rebuild_tile_outlines()
-	_generate_mountains(reserved_cells)
+	_generate_mountains(reserved_cells, has_mountains)
 
 	# For testing
 	#var deck := CardDatabase.create_deck_from_ids([2])
@@ -140,13 +151,32 @@ func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [
 	#timer.start(2)
 	
 
-func _generate_mountains(reserved_cells: Array[Vector2i] = []) -> void:
-	if reserved_cells.is_empty():
-		reserved_cells = [PLAYER_START_CELL]
+func _generate_tile_obstacles(sources: Array[int], reserved_cells: Array[Vector2i]) -> void:
+	if sources.is_empty():
+		return
+	var candidates := base_layer.get_used_cells()
+	candidates.shuffle()
+	var excluded: Dictionary[Vector2i, bool] = {}
+	var source_index := 0
+	for cell: Vector2i in candidates:
+		if reserved_cells.has(cell) or excluded.has(cell):
+			continue
+		base_layer.set_cell(cell, sources[source_index], Vector2i.ZERO)
+		source_index = (source_index + 1) % sources.size()
+		# Space obstacles apart so the remaining floor stays connected.
+		for neighbor: Vector2i in base_layer.get_surrounding_cells(cell):
+			excluded[neighbor] = true
+
+
+func _generate_mountains(reserved_cells: Array[Vector2i], has_mountains: bool) -> void:
 	mountain_cells.clear()
 	for child: Node in _mountains.get_children():
 		_mountains.remove_child(child)
 		child.queue_free()
+	if not has_mountains:
+		return
+	if reserved_cells.is_empty():
+		reserved_cells = [PLAYER_START_CELL]
 	var candidates: Array[Vector2i] = []
 	for cell: Vector2i in base_layer.get_used_cells():
 		if not reserved_cells.has(cell) and can_place_character(null, cell):
@@ -198,8 +228,12 @@ func move_character(character: MapCharacter, cell: Vector2i) -> void:
 	character.global_position = base_layer.to_global(base_layer.map_to_local(cell))
 	character.move_character(cell)
 
+func is_walkable(cell: Vector2i) -> bool:
+	var tile := base_layer.get_cell_tile_data(cell)
+	return tile != null and not mountain_cells.has(cell) and not tile.get_custom_data("blocks_movement")
+
 func can_place_character(character: MapCharacter, cell: Vector2i) -> bool:
-	if base_layer.get_cell_source_id(cell) == -1 or mountain_cells.has(cell):
+	if not is_walkable(cell):
 		return false
 	for other: MapCharacter in map_characters:
 		if other != character and other.get_tile() == cell:
@@ -237,9 +271,8 @@ func get_map_bounds() -> Rect2:
 		bounds = bounds.merge(tile_bounds)
 	return base_layer.global_transform * bounds
 
-# Added
-# Gets the cells in range for attack/movement capabilities
-func get_cells_in_range(origin: Vector2i, max_range: int) -> Array[Vector2i]:
+## Finds cells within range. Movement routes also avoid holes and other blocked floor tiles.
+func get_cells_in_range(origin: Vector2i, max_range: int, for_movement: bool = false) -> Array[Vector2i]:
 	var visited: Dictionary = {origin: true}
 	var frontier: Array[Vector2i] = [origin]
 	var result: Array[Vector2i] = []
@@ -251,9 +284,10 @@ func get_cells_in_range(origin: Vector2i, max_range: int) -> Array[Vector2i]:
 			for neighbor in base_layer.get_surrounding_cells(cell):
 				if visited.has(neighbor): # if already visited, skip
 					continue
-				if base_layer.get_cell_source_id(neighbor) == -1: # if tile is on the map, skip
-					continue
-				if mountain_cells.has(neighbor): # if cell is a mountain
+				var in_range := is_walkable(neighbor) if for_movement else (
+					base_layer.get_cell_source_id(neighbor) != -1 and not mountain_cells.has(neighbor)
+				)
+				if not in_range:
 					continue
 				visited[neighbor] = true
 				next.append(neighbor)

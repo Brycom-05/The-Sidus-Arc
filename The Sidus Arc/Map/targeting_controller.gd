@@ -78,7 +78,7 @@ func _begin_free_move_targeting() -> void:
 		return
 	var map := HexMap.instance()
 	var possible_targets: Array[Vector2i] = []
-	for cell: Vector2i in map.get_cells_in_range(player.get_tile(), 1):
+	for cell: Vector2i in map.get_cells_in_range(player.get_tile(), 1, true):
 		if map.can_place_character(player, cell):
 			possible_targets.append(cell)
 	if possible_targets.is_empty():

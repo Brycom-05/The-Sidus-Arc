@@ -110,10 +110,7 @@ func _find_path_to_player(player_cell: Vector2i, map: HexMap) -> Array[Vector2i]
 		for neighbor: Vector2i in map.base_layer.get_surrounding_cells(current):
 			if visited.has(neighbor):
 				continue
-			if map.base_layer.get_cell_source_id(neighbor) == -1 or map.mountain_cells.has(neighbor):
-				continue
-			var occupant := map.get_character_at(neighbor)
-			if occupant != null and occupant != self:
+			if not map.can_place_character(self, neighbor):
 				continue
 			visited[neighbor] = true
 			previous[neighbor] = current

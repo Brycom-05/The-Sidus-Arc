@@ -21,6 +21,31 @@ position = Vector2(902, 344.49994)
 scale = Vector2(2.8398304, 2.134756)
 texture = ExtResource("10_jfkpf")
 
+[node name="StageOneBackdrop" type="CanvasLayer" parent="."]
+layer = -1
+visible = false
+
+[node name="Fill" type="ColorRect" parent="StageOneBackdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.176471, 0.388235, 0.329412, 1)
+
+[node name="Art" type="TextureRect" parent="StageOneBackdrop/Fill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_jfkpf")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="HexMap" parent="." unique_id=1209611969 instance=ExtResource("1_ce7a5")]
 
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=801210999]
