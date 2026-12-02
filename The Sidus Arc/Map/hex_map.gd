@@ -12,8 +12,6 @@ const MOUNTAIN_SHADER: Shader = preload("res://Map/mountain_tile.gdshader")
 const MOUNTAIN_REGION := Rect2(273, 350, 708, 512)
 const MOUNTAIN_SURFACE_SIZE := Vector2(708, 384)
 const MOUNTAIN_SURFACE_CENTER := Vector2(354, 218)
-const TILE_OUTLINE_COLOR := Color("24552c")
-const TILE_OUTLINE_SCREEN_WIDTH := 1.25
 # Green tint marks every square the selected card can target.
 const RANGE_COLOR := Color(0.25, 0.9, 0.4, 0.3)
 const MOVE_RANGE_COLOR := Color(0.2, 0.65, 1.0, 0.32)
@@ -64,45 +62,6 @@ func _ready() -> void:
 
 	generate_map()
 
-func _process(_delta: float) -> void:
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if not is_equal_approx(canvas_scale, _outline_canvas_scale):
-		_outline_canvas_scale = canvas_scale
-		_tile_outlines.queue_redraw()
-
-func _draw_tile_outlines() -> void:
-	# Compensate for camera zoom and map scale so borders cannot shrink away.
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if canvas_scale > 0.0 and not _outline_segments.is_empty():
-		_tile_outlines.draw_multiline(_outline_segments, TILE_OUTLINE_COLOR,
-			TILE_OUTLINE_SCREEN_WIDTH / canvas_scale, true)
-
-func _rebuild_tile_outlines() -> void:
-	_outline_segments.clear()
-	var half_size := Vector2(base_layer.tile_set.tile_size) / 2.0
-	# Flat-topped hexes used by this board's TileSet.
-	var corners := PackedVector2Array([
-		Vector2(-half_size.x, 0), Vector2(-half_size.x / 2.0, -half_size.y),
-		Vector2(half_size.x / 2.0, -half_size.y), Vector2(half_size.x, 0),
-		Vector2(half_size.x / 2.0, half_size.y), Vector2(-half_size.x / 2.0, half_size.y),
-	])
-	var edges := {}
-	for cell: Vector2i in base_layer.get_used_cells():
-		var center := base_layer.map_to_local(cell)
-		for i: int in range(corners.size()):
-			var a := base_layer.transform * (center + corners[i])
-			var b := base_layer.transform * (center + corners[(i + 1) % corners.size()])
-			if a.x > b.x or (a.x == b.x and a.y > b.y):
-				var swap := a
-				a = b
-				b = swap
-			var key := Vector4(a.x, a.y, b.x, b.y)
-			if not edges.has(key):
-				edges[key] = true
-				_outline_segments.append(a)
-				_outline_segments.append(b)
-	_tile_outlines.queue_redraw()
-
 func generate_map(
 	source_id: Array[int] = [0],
 	ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)],
@@ -120,7 +79,6 @@ func generate_map(
 			else:
 				base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
 	_generate_tile_obstacles(obstacle_tile_sources, reserved_cells)
-	_rebuild_tile_outlines()
 	_generate_mountains(reserved_cells, has_mountains)
 
 	# For testing

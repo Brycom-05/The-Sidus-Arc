@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cfce8jhe75lm1" path="res://Cutscenes/cutscene_before_final_boss.tscn" id="2_before"]
 [ext_resource type="AudioStream" uid="uid://cpoetg84n0o3" path="res://Audio/BossFight/bossfight_backgroundmusic.mp3" id="3_music"]
 [ext_resource type="Texture2D" uid="uid://bp84hgm3r827w" path="res://UI/NPC_UI/boss.png" id="4_boss"]
-[ext_resource type="Texture2D" uid="uid://ceurgb4m5kia" path="res://UI/NPC_UI/snake.png" id="5_snake"]
+[ext_resource type="Texture2D" uid="uid://ck0rxwx71ds3p" path="res://UI/NPC_UI/snake.png" id="5_snake"]
 
 [resource]
 script = ExtResource("1_script")
