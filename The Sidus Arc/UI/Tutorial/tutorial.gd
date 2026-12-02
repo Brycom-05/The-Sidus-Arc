@@ -8,6 +8,7 @@ const tutorial: Array[String] = [
 	
 	"Here is your hand. You will draw a card per turn. You can cast a spell by clicking on the card and then selecting a tile and pressing cast.",
 	"Each card may have some amount of capabilities. That can be an attack, or a movement.",
+	"You can press 'Esc' to cancel a cast.",
 	
 	"Here you can move 1 tile for free every round.",
 	
@@ -20,6 +21,7 @@ const tutorial: Array[String] = [
 const box_locations: Array[Vector2] = [
 	Vector2(100, 520),
 	
+	Vector2(400, 520),
 	Vector2(400, 520),
 	Vector2(400, 520),
 	

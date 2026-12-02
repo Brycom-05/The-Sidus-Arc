@@ -13,7 +13,6 @@
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_efu5v"]
 texture = ExtResource("2_uspy6")
 texture_region_size = Vector2i(64, 64)
-use_texture_padding = false
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, 6)
 1:0/0 = 0
@@ -58,6 +57,7 @@ texture_region_size = Vector2i(64, 64)
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bht3s"]
 texture = ExtResource("4_5c7xm")
 texture_region_size = Vector2i(64, 64)
+use_texture_padding = false
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, 6)
 
@@ -103,12 +103,15 @@ sources/6 = SubResource("TileSetAtlasSource_crystal_tile")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vlxf1"]
 texture = ExtResource("7_4l15i")
-margins = Vector2i(0, 6)
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 6)
 1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, 6)
 2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, 6)
 3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, 6)
 
 [sub_resource type="TileSet" id="TileSet_j0cgt"]
 tile_shape = 3
@@ -231,7 +234,6 @@ tile_map_data = PackedByteArray("AAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAQAAAAAAAA
 tile_set = SubResource("TileSet_uspy6")
 
 [node name="EnemyTelegraphs" type="TileMapLayer" parent="." unique_id=1055242830]
-modulate = Color(1, 1, 1, 1)
 self_modulate = Color(1, 1, 1, 0.65882355)
 y_sort_enabled = true
 texture_filter = 1

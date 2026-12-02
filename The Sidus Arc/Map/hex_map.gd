@@ -28,9 +28,6 @@ static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
 var timer: Timer
-var _tile_outlines: Node2D
-var _outline_segments := PackedVector2Array()
-var _outline_canvas_scale := 0.0
 var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
 var _hover_colors: Dictionary[Vector2i, Color] = {}
@@ -48,16 +45,10 @@ static func instance() -> HexMap:
 
 func _ready() -> void:
 	_instance = self
-	# Draw after the tile layers, before characters added by the level manager.
-	_tile_outlines = Node2D.new()
-	_tile_outlines.name = "TileOutlines"
-	#add_child(_tile_outlines)
-	#_tile_outlines.draw.connect(_draw_tile_outlines)
 	_mountains = Node2D.new()
 	_mountains.name = "Mountains"
 	_mountains.y_sort_enabled = true
 	add_child(_mountains)
-	move_child(_mountains, _tile_outlines.get_index())
 	
 	# hover effects
 	_hover_overlay = Node2D.new()
