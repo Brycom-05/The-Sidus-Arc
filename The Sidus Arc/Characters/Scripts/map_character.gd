@@ -7,9 +7,7 @@ signal health_changed
 
 static var NUMBER_OF_CHARACTERS: int = 0
 	
-@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var animation_tree: AnimationTree = $AnimationTree
-var animation_state: AnimationNodeStateMachinePlayback
+@onready var animated_sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
 var id: int
 var team: Team = Team.PLAYER
@@ -24,6 +22,7 @@ var mana_pool := ManaPool.new(0.0)
 var _current_animation: StringName = &""
 var is_moving:bool = false
 var is_attacking:bool = false
+var _health_bar_top_padding := 28.0
 
 func _init() -> void:
 	id = NUMBER_OF_CHARACTERS
@@ -31,21 +30,22 @@ func _init() -> void:
 	hp = max_hp
 	scale = Vector2(0.5, 0.5)
 
-#func _ready() -> void:
-	#animation_tree.active = true
-	#animation_state = animation_tree.get(
-		#"parameters/playback"
-	#) as AnimationNodeStateMachinePlayback
-#
-	#_update_animation()
-	#queue_redraw()
-	
-	
-
 func _ready() -> void:
-	animated_sprite.play(&"idle")
-	_current_animation = &"idle"
+	_update_animation()
 	queue_redraw()
+
+
+func _add_static_sprite(texture: Texture2D, offset: Vector2 = Vector2.ZERO, flip_h: bool = false) -> void:
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "AnimatedSprite2D"
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.offset = offset
+	sprite.flip_h = flip_h
+	sprite.sprite_frames = SpriteFrames.new()
+	sprite.sprite_frames.add_animation(&"idle")
+	sprite.sprite_frames.add_frame(&"idle", texture)
+	add_child(sprite)
+	_health_bar_top_padding = 0.0
 
 
 func set_moving(value: bool) -> void:
@@ -72,7 +72,7 @@ func _update_animation() -> void:
 
 
 func play_animation(animation_name: StringName) -> void:
-	if animated_sprite.sprite_frames == null:
+	if animated_sprite == null or animated_sprite.sprite_frames == null:
 		return
 
 	if not animated_sprite.sprite_frames.has_animation(animation_name):
@@ -87,7 +87,7 @@ func play_animation(animation_name: StringName) -> void:
 
 
 func play_attack() -> void:
-	if is_dead or is_attacking:
+	if is_dead or is_attacking or animated_sprite == null or animated_sprite.sprite_frames == null:
 		return
 
 	if not animated_sprite.sprite_frames.has_animation(&"attack"):
@@ -128,8 +128,7 @@ func take_damage(amount: float) -> void:
 		is_attacking = false
 		is_moving = false
 
-		_current_animation = &"death"
-		animation_state.start(&"death", true)
+		_update_animation()
 	
 		died.emit()
 
@@ -139,15 +138,12 @@ func _draw() -> void:
 	if team != Team.ENEMY or is_dead:
 		return
 		
-	if animated_sprite == null or animated_sprite.sprite_frames == null:
-		return
-
-	var sprite_rect:Rect2 = get_animated_sprite_rect()
+	var sprite_rect := get_animated_sprite_rect()
 	var scale_x := maxf(absf(scale.x), 0.001)
 	var scale_y := maxf(absf(scale.y), 0.001)
 	var desired_width := get_health_bar_width()
 	var bar_width := desired_width / scale_x
-	var rendered_sprite_top := sprite_rect.position.y * scale_y - 28.0
+	var rendered_sprite_top := sprite_rect.position.y * scale_y - _health_bar_top_padding
 	var bar_y := (rendered_sprite_top - 11.0) / scale_y
 	var bar_height := 5.0 / scale_y
 	var bar_rect := Rect2(Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, bar_height))
@@ -161,12 +157,15 @@ func _draw() -> void:
 	draw_rect(fill_rect, get_health_bar_color())
 	draw_rect(bar_rect, Color(0.92, 0.94, 1.0, 0.95), false, 1.0 / maxf(scale_x, scale_y))
 
+	var label := get_health_bar_label()
+	if label.is_empty():
+		return
 	var font_size := maxi(8, roundi(9.0 / scale_y))
 	var label_position := Vector2(-bar_width * 0.5, bar_y - 2.0 / scale_y)
 	draw_string(
 		ThemeDB.fallback_font,
 		label_position,
-		get_health_bar_label(),
+		label,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		bar_width,
 		font_size,
@@ -175,6 +174,8 @@ func _draw() -> void:
 
 func get_health_bar_width() -> float:
 	var rendered_sprite_width := get_animated_sprite_rect().size.x * absf(scale.x)
+	if is_zero_approx(rendered_sprite_width):
+		return 48.0
 	return clampf(rendered_sprite_width * 0.72, 36.0, 78.0)
 
 func get_health_bar_color() -> Color:
@@ -191,7 +192,7 @@ func _format_health(value: float) -> String:
 # Add a little white flash when struck
 # feedback for damage effect
 func flash_hit() -> void:
-	var base_color := animated_sprite.modulate
+	var base_color := modulate
 	var tween := create_tween()
 	tween.tween_property(self, "modulate", Color.WHITE, 0.08)
 	tween.tween_property(self, "modulate", base_color, 0.15)

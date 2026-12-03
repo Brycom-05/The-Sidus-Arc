@@ -45,4 +45,5 @@ animations = [{
 [node name="WolfEnemyCharacter" unique_id=1312354268 instance=ExtResource("1_ecyvb")]
 
 [node name="AnimatedSprite2D" parent="." index="0" unique_id=1606527077]
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_hhwwv")

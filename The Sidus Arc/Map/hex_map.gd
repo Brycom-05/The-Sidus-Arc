@@ -6,9 +6,13 @@ class_name HexMap extends Node2D
 const DEFAULT_MAP_SIZE := Vector2i(12, 8)
 const PLAYER_START_CELL := Vector2i(0, DEFAULT_MAP_SIZE.y - 1)
 const MOUNTAIN_COUNT := 10
-const MOUNTAIN_OFFSET := Vector2(0, -6)
-const TILE_OUTLINE_COLOR := Color("24552c")
-const TILE_OUTLINE_SCREEN_WIDTH := 1.25
+const OBSTACLE_OFFSET := Vector2(0, -6)
+const MOUNTAIN_TEXTURE: Texture2D = preload("res://Map/Map_Assets/StageOne/mountain_tile.png")
+const MOUNTAIN_SHADER: Shader = preload("res://Map/mountain_tile.gdshader")
+# Crop the supplied image's padding and fit its grass surface to a 64 x 32 hex.
+const MOUNTAIN_REGION := Rect2(273, 350, 708, 512)
+const MOUNTAIN_SURFACE_SIZE := Vector2(708, 384)
+const MOUNTAIN_SURFACE_CENTER := Vector2(354, 218)
 # Green tint marks every square the selected card can target.
 const RANGE_COLOR := Color(0.25, 0.9, 0.4, 0.3)
 const MOVE_RANGE_COLOR := Color(0.2, 0.65, 1.0, 0.32)
@@ -23,9 +27,6 @@ static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
 var timer: Timer
-var _tile_outlines: Node2D
-var _outline_segments := PackedVector2Array()
-var _outline_canvas_scale := 0.0
 var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
 var _hover_colors: Dictionary[Vector2i, Color] = {}
@@ -43,16 +44,10 @@ static func instance() -> HexMap:
 
 func _ready() -> void:
 	_instance = self
-	# Draw after the tile layers, before characters added by the level manager.
-	_tile_outlines = Node2D.new()
-	_tile_outlines.name = "TileOutlines"
-	#add_child(_tile_outlines)
-	#_tile_outlines.draw.connect(_draw_tile_outlines)
 	_mountains = Node2D.new()
 	_mountains.name = "Mountains"
 	_mountains.y_sort_enabled = true
 	add_child(_mountains)
-	move_child(_mountains, _tile_outlines.get_index())
 	
 	# hover effects
 	_hover_overlay = Node2D.new()
@@ -68,53 +63,25 @@ func _ready() -> void:
 
 	generate_map()
 
-func _process(_delta: float) -> void:
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if not is_equal_approx(canvas_scale, _outline_canvas_scale):
-		_outline_canvas_scale = canvas_scale
-		_tile_outlines.queue_redraw()
-
-func _draw_tile_outlines() -> void:
-	# Compensate for camera zoom and map scale so borders cannot shrink away.
-	var canvas_scale := _tile_outlines.get_global_transform_with_canvas().x.length()
-	if canvas_scale > 0.0 and not _outline_segments.is_empty():
-		_tile_outlines.draw_multiline(_outline_segments, TILE_OUTLINE_COLOR,
-			TILE_OUTLINE_SCREEN_WIDTH / canvas_scale, true)
-
-func _rebuild_tile_outlines() -> void:
-	_outline_segments.clear()
-	var half_size := Vector2(base_layer.tile_set.tile_size) / 2.0
-	# Flat-topped hexes used by this board's TileSet.
-	var corners := PackedVector2Array([
-		Vector2(-half_size.x, 0), Vector2(-half_size.x / 2.0, -half_size.y),
-		Vector2(half_size.x / 2.0, -half_size.y), Vector2(half_size.x, 0),
-		Vector2(half_size.x / 2.0, half_size.y), Vector2(-half_size.x / 2.0, half_size.y),
-	])
-	var edges := {}
-	for cell: Vector2i in base_layer.get_used_cells():
-		var center := base_layer.map_to_local(cell)
-		for i: int in range(corners.size()):
-			var a := base_layer.transform * (center + corners[i])
-			var b := base_layer.transform * (center + corners[(i + 1) % corners.size()])
-			if a.x > b.x or (a.x == b.x and a.y > b.y):
-				var swap := a
-				a = b
-				b = swap
-			var key := Vector4(a.x, a.y, b.x, b.y)
-			if not edges.has(key):
-				edges[key] = true
-				_outline_segments.append(a)
-				_outline_segments.append(b)
-	_tile_outlines.queue_redraw()
-
-func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], obstacle_textures: Array[Texture2D] = [], reserved_cells: Array[Vector2i] = []) -> void:
+func generate_map(
+	source_id: Array[int] = [0],
+	ground_tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)],
+	reserved_cells: Array[Vector2i] = [],
+	has_mountains: bool = true,
+	tile_source_overrides: Dictionary[Vector2i, int] = {},
+	obstacle_tile_sources: Array[int] = [],
+	obstacle_textures: Array[Texture2D] = []
+) -> void:
 	base_layer.clear()
 	for x: int in range(0, DEFAULT_MAP_SIZE.x):
 		for y: int in range(0, DEFAULT_MAP_SIZE.y):
 			var cell := Vector2i(x, y)
-			base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
-	_rebuild_tile_outlines()
-	_generate_mountains(reserved_cells, obstacle_textures)
+			if tile_source_overrides.has(cell):
+				base_layer.set_cell(cell, tile_source_overrides[cell], Vector2i.ZERO)
+			else:
+				base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
+	_generate_tile_obstacles(obstacle_tile_sources, reserved_cells)
+	_generate_mountains(reserved_cells, has_mountains, obstacle_textures)
 
 	# For testing
 	#var deck := CardDatabase.create_deck_from_ids([2])
@@ -135,27 +102,61 @@ func generate_map(source_id: Array[int] = [0], ground_tiles: Array[Vector2i] = [
 	#timer.start(2)
 	
 
-func _generate_mountains(reserved_cells: Array[Vector2i] = [], obstacle_textures: Array[Texture2D] = []) -> void:
-	if reserved_cells.is_empty():
-		reserved_cells = [PLAYER_START_CELL]
+func _generate_tile_obstacles(sources: Array[int], reserved_cells: Array[Vector2i]) -> void:
+	if sources.is_empty():
+		return
+	var candidates := base_layer.get_used_cells()
+	candidates.shuffle()
+	var excluded: Dictionary[Vector2i, bool] = {}
+	var source_index := 0
+	for cell: Vector2i in candidates:
+		if reserved_cells.has(cell) or excluded.has(cell):
+			continue
+		base_layer.set_cell(cell, sources[source_index], Vector2i.ZERO)
+		source_index = (source_index + 1) % sources.size()
+		# Space obstacles apart so the remaining floor stays connected.
+		for neighbor: Vector2i in base_layer.get_surrounding_cells(cell):
+			excluded[neighbor] = true
+
+
+func _generate_mountains(
+	reserved_cells: Array[Vector2i], has_mountains: bool, obstacle_textures: Array[Texture2D]
+) -> void:
 	mountain_cells.clear()
 	for child: Node in _mountains.get_children():
 		_mountains.remove_child(child)
 		child.queue_free()
+	if not has_mountains:
+		return
+	if reserved_cells.is_empty():
+		reserved_cells = [PLAYER_START_CELL]
 	var candidates: Array[Vector2i] = []
 	for cell: Vector2i in base_layer.get_used_cells():
 		if not reserved_cells.has(cell) and can_place_character(null, cell):
 			candidates.append(cell)
 	candidates.shuffle()
+	var mountain_material: ShaderMaterial
+	if obstacle_textures.is_empty():
+		mountain_material = ShaderMaterial.new()
+		mountain_material.shader = MOUNTAIN_SHADER
 	for i: int in range(mini(MOUNTAIN_COUNT, candidates.size())):
 		var cell := candidates[i]
 		mountain_cells[cell] = true
 		var mountain := Sprite2D.new()
 		mountain.name = "Mountain_%s_%s" % [cell.x, cell.y]
-		mountain.texture = obstacle_textures.pick_random()
 		mountain.position = base_layer.map_to_local(cell)
-		mountain.offset = MOUNTAIN_OFFSET
 		mountain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if obstacle_textures.is_empty():
+			mountain.texture = MOUNTAIN_TEXTURE
+			mountain.region_enabled = true
+			mountain.region_rect = MOUNTAIN_REGION
+			mountain.centered = false
+			mountain.offset = -MOUNTAIN_SURFACE_CENTER
+			mountain.scale = Vector2(base_layer.tile_set.tile_size) / MOUNTAIN_SURFACE_SIZE
+			mountain.material = mountain_material
+		else:
+			mountain.texture = obstacle_textures.pick_random()
+			mountain.offset = OBSTACLE_OFFSET
 		_mountains.add_child(mountain)
 	_mountains.transform = base_layer.transform
 
@@ -186,8 +187,12 @@ func move_character(character: MapCharacter, cell: Vector2i) -> void:
 	character.global_position = base_layer.to_global(base_layer.map_to_local(cell))
 	character.move_character(cell)
 
+func is_walkable(cell: Vector2i) -> bool:
+	var tile := base_layer.get_cell_tile_data(cell)
+	return tile != null and not mountain_cells.has(cell) and not tile.get_custom_data("blocks_movement")
+
 func can_place_character(character: MapCharacter, cell: Vector2i) -> bool:
-	if base_layer.get_cell_source_id(cell) == -1 or mountain_cells.has(cell):
+	if not is_walkable(cell):
 		return false
 	for other: MapCharacter in map_characters:
 		if other != character and other.get_tile() == cell:
@@ -225,9 +230,8 @@ func get_map_bounds() -> Rect2:
 		bounds = bounds.merge(tile_bounds)
 	return base_layer.global_transform * bounds
 
-# Added
-# Gets the cells in range for attack/movement capabilities
-func get_cells_in_range(origin: Vector2i, max_range: int) -> Array[Vector2i]:
+## Finds cells within range. Movement routes also avoid holes and other blocked floor tiles.
+func get_cells_in_range(origin: Vector2i, max_range: int, for_movement: bool = false) -> Array[Vector2i]:
 	var visited: Dictionary = {origin: true}
 	var frontier: Array[Vector2i] = [origin]
 	var result: Array[Vector2i] = []
@@ -239,9 +243,10 @@ func get_cells_in_range(origin: Vector2i, max_range: int) -> Array[Vector2i]:
 			for neighbor in base_layer.get_surrounding_cells(cell):
 				if visited.has(neighbor): # if already visited, skip
 					continue
-				if base_layer.get_cell_source_id(neighbor) == -1: # if tile is on the map, skip
-					continue
-				if mountain_cells.has(neighbor): # if cell is a mountain
+				var in_range := is_walkable(neighbor) if for_movement else (
+					base_layer.get_cell_source_id(neighbor) != -1 and not mountain_cells.has(neighbor)
+				)
+				if not in_range:
 					continue
 				visited[neighbor] = true
 				next.append(neighbor)

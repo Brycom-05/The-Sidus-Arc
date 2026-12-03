@@ -2,9 +2,22 @@ class_name EnemyCharacter extends MapCharacter
 
 # Player cards deal 1-2 damage, so enemies should fall in roughly 2-4 hits.
 const ENEMY_MAX_HP := 4.0
+const DEFAULT_SPRITE: Texture2D = preload("res://icon.svg")
 
 var _hand: Hand
-	
+
+func _init(p_deck: Deck = null, sprite_texture: Texture2D = null, sprite_offset: Vector2 = Vector2.ZERO) -> void:
+	super()
+	if p_deck == null:
+		return
+	setup(p_deck)
+	var sprite := sprite_texture if sprite_texture != null else DEFAULT_SPRITE
+	scale *= DEFAULT_SPRITE.get_width() / float(sprite.get_width())
+	_add_static_sprite(sprite, sprite_offset)
+	if sprite_texture == null:
+		modulate = Color(1, 0.4, 0.4)
+
+
 func setup(p_deck: Deck) -> void:
 	team = Team.ENEMY
 	max_hp = ENEMY_MAX_HP
@@ -12,12 +25,6 @@ func setup(p_deck: Deck) -> void:
 
 	_hand = Hand.new(p_deck)
 	_hand.draw_starting_hand()
-
-func _ready() -> void:
-	super._ready()
-	team = Team.ENEMY
-	animated_sprite.scale = Vector2(0.5, 0.5)
-	play_animation(&"idle")
 
 # next turn we draw a card
 func next_turn() -> void:
@@ -108,10 +115,7 @@ func _find_path_to_player(player_cell: Vector2i, map: HexMap) -> Array[Vector2i]
 		for neighbor: Vector2i in map.base_layer.get_surrounding_cells(current):
 			if visited.has(neighbor):
 				continue
-			if map.base_layer.get_cell_source_id(neighbor) == -1 or map.mountain_cells.has(neighbor):
-				continue
-			var occupant := map.get_character_at(neighbor)
-			if occupant != null and occupant != self:
+			if not map.can_place_character(self, neighbor):
 				continue
 			visited[neighbor] = true
 			previous[neighbor] = current

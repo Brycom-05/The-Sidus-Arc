@@ -33,22 +33,20 @@ var _attack_pattern_index := 0
 var _active_boss_turns := 0
 var _boss_stance: int = BossStance.ARCANE_GUARD
 var _last_announced_stance := -1
-var _stance_description_label: Label
 var _minion_texture: Texture2D
 
-#func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
-	#super(p_deck, sprite_texture)
-	#max_hp = PHASE_ONE_HP
-	#hp = max_hp
-	#_minion_texture = sprite_texture
-	#scale *= 1.5
-	#modulate = BOSS_TINT
+func _init(p_deck: Deck, enemy_texture: Texture2D = null, boss_texture: Texture2D = null) -> void:
+	super(p_deck, boss_texture if boss_texture != null else enemy_texture)
+	max_hp = PHASE_ONE_HP
+	hp = max_hp
+	_minion_texture = enemy_texture
+	scale *= 1.5
+	modulate = Color.WHITE if boss_texture != null else BOSS_TINT
 
 func _ready() -> void:
+	super._ready()
 	if not died.is_connected(_on_boss_died):
 		died.connect(_on_boss_died)
-	_create_stance_description_label()
-	queue_redraw()
 
 func set_ward_crystals(crystals: Array[WardCrystal]) -> void:
 	_ward_crystals.clear()
@@ -103,21 +101,7 @@ func get_health_bar_color() -> Color:
 	return Color(0.72, 0.34, 1.0, 1.0)
 
 func get_health_bar_label() -> String:
-	if _staggered:
-		return "STAGGER %s/%s" % [_format_health(hp), _format_health(max_hp)]
-	if _phase_two:
-		var stance_name := "GUARD"
-		match _boss_stance:
-			BossStance.CHANNELING:
-				stance_name = "CHANNELING"
-			BossStance.EXPOSED:
-				stance_name = "EXPOSED"
-		return "%s | %s/%s" % [stance_name, _format_health(hp), _format_health(max_hp)]
-	if _active_ward_count() > 0:
-		return "WARDED x%d | %s/%s" % [
-			_active_ward_count(), _format_health(hp), _format_health(max_hp)
-		]
-	return "PHASE I %s/%s" % [_format_health(hp), _format_health(max_hp)]
+	return ""
 
 func pick_move() -> bool:
 	var map := HexMap.instance()
@@ -252,53 +236,19 @@ func _queue_reposition_for_firing_lane(player: PlayerCharacter, map: HexMap) -> 
 	return true
 
 
-func _create_stance_description_label() -> void:
-	_stance_description_label = Label.new()
-	_stance_description_label.name = "BossStanceDescription"
-	_stance_description_label.size = Vector2(280.0, 54.0)
-	_stance_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stance_description_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_stance_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stance_description_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stance_description_label.add_theme_font_size_override("font_size", 11)
-	_stance_description_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	_stance_description_label.add_theme_color_override(
-		"font_outline_color", Color(0.025, 0.02, 0.04, 0.98)
-	)
-	_stance_description_label.add_theme_constant_override("outline_size", 4)
-	_stance_description_label.z_index = 20
-	_stance_description_label.visible = false
-	add_child(_stance_description_label)
-
-	# Counter the boss sprite's scale so the description stays readable at a
-	# consistent screen size, and position it just above the health bar.
-	var safe_scale := Vector2(maxf(absf(scale.x), 0.001), maxf(absf(scale.y), 0.001))
-	_stance_description_label.scale = Vector2(1.0 / safe_scale.x, 1.0 / safe_scale.y)
-	#var sprite_top := get_rect().position.y * scale.y
-	#_stance_description_label.position = Vector2(
-		#-(_stance_description_label.size.x * 0.5) / safe_scale.x,
-		#(sprite_top - 68.0) / safe_scale.y
-	#)
-
 func _set_boss_stance(stance: int, map: HexMap) -> void:
 	_boss_stance = stance
 	_last_announced_stance = stance
 	var stance_message := "ARCANE GUARD: 50% LESS DAMAGE"
-	var description := "ARCANE GUARD\nTakes 50% less damage. Triple Volley targets 3 tiles.\nLasts 2 boss attacks."
 	var stance_color := GUARD_TINT
 	match _boss_stance:
 		BossStance.CHANNELING:
 			stance_message = "CHANNELING: SOUL BRAND"
-			description = "CHANNELING\nSoul Brand hits a radius-1 area around your position. Move 2+ hexes to escape.\nLasts 2 boss attacks."
 			stance_color = CHANNELING_TINT
 		BossStance.EXPOSED:
 			stance_message = "EXPOSED: 50% MORE DAMAGE TAKEN"
-			description = "EXPOSED\nTakes 50% more damage. Arcane Sweep attacks 3 tiles in a line.\nLasts 2 boss attacks."
 			stance_color = EXPOSED_TINT
 	modulate = stance_color
-	if is_instance_valid(_stance_description_label):
-		_stance_description_label.text = description
-		_stance_description_label.visible = _phase_two
 	queue_redraw()
 	health_changed.emit()
 	map.spawn_floating_text(global_position + Vector2(0, -112), stance_message, stance_color)
@@ -339,8 +289,6 @@ func _enter_phase_two() -> void:
 	_attack_pattern_index = 0
 	_boss_stance = BossStance.ARCANE_GUARD
 	_last_announced_stance = -1
-	if is_instance_valid(_stance_description_label):
-		_stance_description_label.visible = false
 	modulate = GUARD_TINT
 	health_changed.emit()
 	queue_redraw()

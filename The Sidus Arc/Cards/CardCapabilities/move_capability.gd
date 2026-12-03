@@ -8,7 +8,7 @@ func _init(max_move_distance: int) -> void:
 # Check if valid targetr
 func get_valid_targets(caster: MapCharacter, map: HexMap) -> Array[Vector2i]:
 	var targets: Array[Vector2i] = []
-	for cell in map.get_cells_in_range(caster.get_tile(), _max_move_distance):
+	for cell in map.get_cells_in_range(caster.get_tile(), _max_move_distance, true):
 		if map.can_place_character(caster, cell):
 			targets.append(cell)
 	return targets
