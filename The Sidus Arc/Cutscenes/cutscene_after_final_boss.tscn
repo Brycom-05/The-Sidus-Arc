@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://hxujw6e21o2q" path="res://Cutscenes/cutscenes.gd" id="1_e34ff"]
 [ext_resource type="Script" uid="uid://ca17gdfoc3mx1" path="res://Cutscenes/cutscene_slide.gd" id="2_0qvkx"]
 [ext_resource type="Texture2D" uid="uid://bgxlku5aopie0" path="res://icon.svg" id="2_qj68r"]
-[ext_resource type="Texture2D" uid="uid://u2aw2r4mkb8c" path="res://UI/PlayerUI/wizard.png" id="3_vnemv"]
+[ext_resource type="Texture2D" path="res://UI/PlayerUI/player_idle_frame.tres" id="3_vnemv"]
 
 [sub_resource type="Resource" id="Resource_dwuy7"]
 script = ExtResource("2_0qvkx")
@@ -81,6 +81,7 @@ stretch_mode = 5
 flip_h = true
 
 [node name="PortraitLeft" type="TextureRect" parent="." unique_id=1247136568]
+texture_filter = 1
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 1
 anchors_preset = 2

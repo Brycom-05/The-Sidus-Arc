@@ -1,20 +1,17 @@
 class_name PlayerCharacter extends MapCharacter
 
-const WIZARD_TEXTURE: Texture2D = preload("res://UI/PlayerUI/wizard.png")
-
 var hand: Hand
 var _dragging := false
 var _grab_offset := Vector2.ZERO
 var _resting_z_index := 0
 
-func _init(p_deck: Deck) -> void:
-	super()
-	texture = WIZARD_TEXTURE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	scale = Vector2.ONE
-	# Rest the wizard's feet slightly below the tile center.
-	offset = Vector2(0, -18)
-	
+#func _init() -> void:
+	#super()
+	#scale = Vector2.ONE
+	## Rest the wizard's feet slightly below the tile center.
+	##offset = Vector2(0, -18)
+
+func setup(p_deck: Deck) -> void:
 	hand = Hand.new(p_deck)
 
 #func _unhandled_input(event: InputEvent) -> void:
@@ -48,7 +45,17 @@ func _init(p_deck: Deck) -> void:
 	#if cancelled or not map.can_place_character(self, destination):
 		#destination = get_tile()
 	#map.move_character(self, destination)
-
+	
+# Animation Controller
+func _ready() -> void:
+	super._ready()
+	team = Team.PLAYER
+	scale = Vector2.ONE
+	# Rest the wizard's feet slightly below the tile center.
+	#offset = Vector2(0, -18)
+	play_animation(&"idle")
+		
+		
 # next turn we draw a card
 func next_turn() -> void:
 	_card_effects.clear()

@@ -1,7 +1,7 @@
 class_name MainMenu extends Node2D
 
 
-signal start_game
+signal start_game(stage_index: int)
 
 
 @onready var start_button: TextureButton = %Start
@@ -18,7 +18,9 @@ var _settings_menu: SettingsMenu = null
 
 
 func _ready() -> void:
-	start_button.pressed.connect(_on_start_pressed)
+	start_button.pressed.connect(_on_start_pressed.bind(0))
+	%Stage2.pressed.connect(_on_start_pressed.bind(1))
+	%Stage3.pressed.connect(_on_start_pressed.bind(2))
 	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 
@@ -29,9 +31,9 @@ func _ready() -> void:
 	start_button.grab_focus()
 
 	
-func _on_start_pressed() -> void:
+func _on_start_pressed(stage_index: int) -> void:
 	background_music.stop()
-	start_game.emit()
+	start_game.emit(stage_index)
 
 
 func _on_settings_pressed() -> void:

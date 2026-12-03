@@ -39,6 +39,7 @@ func apply() -> void:
 	if not is_instance_valid(source) or source.is_dead or target_cells.is_empty():
 		return
 	var map := HexMap.instance()
+	source.play_attack()
 	if animation_kind == SpellAnimation.Kind.NONE:
 		_apply_damage(map)
 		return

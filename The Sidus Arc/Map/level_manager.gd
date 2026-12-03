@@ -4,6 +4,7 @@ const STAGE_ONE_CARD_IDS: Array[int] = [1, 2, 3, 4, 5]
 const MAX_MANA := 10.0
 const STARTING_MANA := 0.0
 const MANA_RECHARGE_PER_TURN := 2.0
+const BACKDROP_COVER_ZOOM := 1.04
 
 signal level_completed
 
@@ -15,18 +16,26 @@ signal level_completed
 @onready var hex_map: HexMap = $HexMap
 @onready var background_music: AudioStreamPlayer = $BackgroundMusic
 @onready var background_art: Sprite2D = $BackgroundArt
-@onready var stage_one_backdrop: CanvasLayer = $StageOneBackdrop
+@onready var backdrop: CanvasLayer = $Backdrop
+@onready var backdrop_fill: ColorRect = $Backdrop/Fill
+@onready var backdrop_art: TextureRect = $Backdrop/Fill/Art
 
 var cutscene_layer := CanvasLayer.new()
 var player: PlayerCharacter
 var hand: Hand # Added: Hand
-var _show_stage_one_backdrop := true
+var _backdrop_cover := false
+
+const PLAYER_CHARACTER_SCENE: PackedScene = preload("res://Characters/PlayerCharacter.tscn")
+# Enemy Character Scenes
+const WOLF_ENEMY_SCENE: PackedScene = preload("res://Characters/Enemies/WolfEnemyCharacter.tscn")
 
 func _ready() -> void:
 	cutscene_layer.layer = 100
 	add_child(cutscene_layer)
 	visibility_changed.connect(_sync_background_visibility)
-	_sync_background_visibility()
+	backdrop_fill.resized.connect(_fit_backdrop)
+	if not levels.is_empty():
+		_set_backdrop(levels[0])
 
 func play_cutscene(scene: PackedScene, keep_open: bool = false) -> Cutscene:
 	if scene == null:
@@ -68,6 +77,7 @@ func _run_level(i: int) -> void:
 
 	load_level(i)
 	await level_completed
+	await hex_map.wait_for_death_animations()
 	clear_level()
 
 	var after: Cutscene = await play_cutscene(data.after_cutscene, true)
@@ -84,14 +94,36 @@ func _run_level(i: int) -> void:
 
 
 func _sync_background_visibility() -> void:
-	stage_one_backdrop.visible = _show_stage_one_backdrop and is_visible_in_tree()
-	background_art.visible = not _show_stage_one_backdrop
+	var has_backdrop := backdrop_art.texture != null
+	backdrop.visible = has_backdrop and is_visible_in_tree()
+	background_art.visible = not has_backdrop
+
+
+func _set_backdrop(data: LevelData) -> void:
+	backdrop_art.texture = data.backdrop_texture
+	backdrop_fill.color = data.backdrop_color
+	_backdrop_cover = data.backdrop_cover
+	_fit_backdrop()
+	_sync_background_visibility()
+
+
+func _fit_backdrop() -> void:
+	var area := backdrop_fill.size
+	if not _backdrop_cover or backdrop_art.texture == null:
+		backdrop_art.position = Vector2.ZERO
+		backdrop_art.size = area
+		return
+
+	var image_size := backdrop_art.texture.get_size()
+	var cover_scale := maxf(area.x / image_size.x, area.y / image_size.y)
+	backdrop_art.size = image_size * cover_scale * BACKDROP_COVER_ZOOM
+	# Center the horizontal crop and keep the mountain tops in view.
+	backdrop_art.position = Vector2((area.x - backdrop_art.size.x) * 0.5, 0.0)
 
 
 func _generate_level_map(index: int) -> void:
-	_show_stage_one_backdrop = index == 0
-	_sync_background_visibility()
 	var data: LevelData = levels[index]
+	_set_backdrop(data)
 	var reserved: Array[Vector2i] = [data.player_start]
 	reserved.append_array(data.enemy_starts)
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
@@ -106,7 +138,7 @@ func _generate_level_map(index: int) -> void:
 	reserved.append_array(data.tile_source_overrides.keys())
 	hex_map.generate_map(
 		data.tile_sources, data.tile_coords, reserved, data.has_mountains,
-		data.tile_source_overrides, data.obstacle_tile_sources
+		data.tile_source_overrides, data.obstacle_tile_sources, data.obstacle_textures
 	)
 
 
@@ -125,29 +157,32 @@ func load_level(index: int) -> void:
 	var data: LevelData = levels[index]
 
 	var deck := CardDatabase.create_deck_from_ids(STAGE_ONE_CARD_IDS)
-	player = PlayerCharacter.new(deck)
+	player = PLAYER_CHARACTER_SCENE.instantiate() as PlayerCharacter
+	player.setup(deck)
 	player.mana_pool = ManaPool.new(
 		STARTING_MANA,
 		MAX_MANA,
 		MANA_RECHARGE_PER_TURN
 	)
 	hex_map.add_character(player)
+	player.animated_sprite.offset = data.player_sprite_offset
 	hex_map.place_character(player, data.player_start)
 	player.hand.draw_starting_hand() # Added: player draws starting hand at the start of level
 
 	for cell: Vector2i in data.enemy_starts:
-		var enemy := EnemyCharacter.new(
-			CardDatabase.create_deck_from_ids(data.enemy_deck_ids),
-			data.enemy_texture
-		)
-		enemy.offset = data.enemy_sprite_offset
+		var enemy_deck := CardDatabase.create_deck_from_ids(data.enemy_deck_ids)
+		var enemy: EnemyCharacter
+		if index == 0:
+			enemy = WOLF_ENEMY_SCENE.instantiate() as EnemyCharacter
+			enemy.setup(enemy_deck)
+		else:
+			enemy = EnemyCharacter.new(enemy_deck, data.enemy_texture, data.enemy_sprite_offset)
 		hex_map.add_character(enemy)
 		hex_map.place_character(enemy, cell)
 
 	var ward_crystals: Array[WardCrystal] = []
 	for cell: Vector2i in data.ward_starts:
-		var crystal := WardCrystal.new(data.ward_texture)
-		crystal.flip_h = data.ward_flip_h
+		var crystal := WardCrystal.new(data.ward_texture, data.ward_flip_h)
 		hex_map.add_character(crystal)
 		hex_map.place_character(crystal, cell)
 		ward_crystals.append(crystal)

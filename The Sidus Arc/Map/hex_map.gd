@@ -1,11 +1,14 @@
 class_name HexMap extends Node2D
 
+signal death_animations_finished
+
 @onready var base_layer: TileMapLayer = $BaseLayer
 @onready var enemy_telegraph_layer: TileMapLayer = $EnemyTelegraphs
 
 const DEFAULT_MAP_SIZE := Vector2i(12, 8)
 const PLAYER_START_CELL := Vector2i(0, DEFAULT_MAP_SIZE.y - 1)
 const MOUNTAIN_COUNT := 10
+const OBSTACLE_OFFSET := Vector2(0, -6)
 const MOUNTAIN_TEXTURE: Texture2D = preload("res://Map/Map_Assets/StageOne/mountain_tile.png")
 const MOUNTAIN_SHADER: Shader = preload("res://Map/mountain_tile.gdshader")
 # Crop the supplied image's padding and fit its grass surface to a 64 x 32 hex.
@@ -25,6 +28,7 @@ const ENEMY_MOVE_TELEGRAPH_ATLAS := Vector2i(1, 0)
 static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
+var _dying_characters: Array[MapCharacter] = []
 var timer: Timer
 var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
@@ -68,7 +72,8 @@ func generate_map(
 	reserved_cells: Array[Vector2i] = [],
 	has_mountains: bool = true,
 	tile_source_overrides: Dictionary[Vector2i, int] = {},
-	obstacle_tile_sources: Array[int] = []
+	obstacle_tile_sources: Array[int] = [],
+	obstacle_textures: Array[Texture2D] = []
 ) -> void:
 	base_layer.clear()
 	for x: int in range(0, DEFAULT_MAP_SIZE.x):
@@ -79,7 +84,7 @@ func generate_map(
 			else:
 				base_layer.set_cell(cell, source_id.pick_random(), ground_tiles.pick_random())
 	_generate_tile_obstacles(obstacle_tile_sources, reserved_cells)
-	_generate_mountains(reserved_cells, has_mountains)
+	_generate_mountains(reserved_cells, has_mountains, obstacle_textures)
 
 	# For testing
 	#var deck := CardDatabase.create_deck_from_ids([2])
@@ -117,7 +122,9 @@ func _generate_tile_obstacles(sources: Array[int], reserved_cells: Array[Vector2
 			excluded[neighbor] = true
 
 
-func _generate_mountains(reserved_cells: Array[Vector2i], has_mountains: bool) -> void:
+func _generate_mountains(
+	reserved_cells: Array[Vector2i], has_mountains: bool, obstacle_textures: Array[Texture2D]
+) -> void:
 	mountain_cells.clear()
 	for child: Node in _mountains.get_children():
 		_mountains.remove_child(child)
@@ -131,22 +138,28 @@ func _generate_mountains(reserved_cells: Array[Vector2i], has_mountains: bool) -
 		if not reserved_cells.has(cell) and can_place_character(null, cell):
 			candidates.append(cell)
 	candidates.shuffle()
-	var mountain_material := ShaderMaterial.new()
-	mountain_material.shader = MOUNTAIN_SHADER
+	var mountain_material: ShaderMaterial
+	if obstacle_textures.is_empty():
+		mountain_material = ShaderMaterial.new()
+		mountain_material.shader = MOUNTAIN_SHADER
 	for i: int in range(mini(MOUNTAIN_COUNT, candidates.size())):
 		var cell := candidates[i]
 		mountain_cells[cell] = true
 		var mountain := Sprite2D.new()
 		mountain.name = "Mountain_%s_%s" % [cell.x, cell.y]
-		mountain.texture = MOUNTAIN_TEXTURE
-		mountain.region_enabled = true
-		mountain.region_rect = MOUNTAIN_REGION
-		mountain.centered = false
-		mountain.offset = -MOUNTAIN_SURFACE_CENTER
-		mountain.scale = Vector2(base_layer.tile_set.tile_size) / MOUNTAIN_SURFACE_SIZE
 		mountain.position = base_layer.map_to_local(cell)
 		mountain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		mountain.material = mountain_material
+		if obstacle_textures.is_empty():
+			mountain.texture = MOUNTAIN_TEXTURE
+			mountain.region_enabled = true
+			mountain.region_rect = MOUNTAIN_REGION
+			mountain.centered = false
+			mountain.offset = -MOUNTAIN_SURFACE_CENTER
+			mountain.scale = Vector2(base_layer.tile_set.tile_size) / MOUNTAIN_SURFACE_SIZE
+			mountain.material = mountain_material
+		else:
+			mountain.texture = obstacle_textures.pick_random()
+			mountain.offset = OBSTACLE_OFFSET
 		_mountains.add_child(mountain)
 	_mountains.transform = base_layer.transform
 
@@ -393,10 +406,22 @@ func get_footprint(center: Vector2i, radius: int) -> Array[Vector2i]:
 		frontier = next
 	return cells
 	
-# remove character on death
+func wait_for_death_animations() -> void:
+	if not _dying_characters.is_empty():
+		await death_animations_finished
+
+
 func _on_character_died(character: MapCharacter) -> void:
-	remove_character(character)
-	character.visible = false
+	# Free the tile and remove the character from combat while its sprite finishes.
+	map_characters.erase(character)
+	var sprite := character.animated_sprite
+	if sprite != null and sprite.animation == &"death" and sprite.is_playing():
+		_dying_characters.append(character)
+		await sprite.animation_finished
+		_dying_characters.erase(character)
+		if _dying_characters.is_empty():
+			death_animations_finished.emit()
+	character.hide()
 	character.queue_free()
 
 # Floating text on the map

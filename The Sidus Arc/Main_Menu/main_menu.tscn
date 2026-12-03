@@ -89,6 +89,23 @@ texture_normal = ExtResource("3_lpfbm")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="StageButtons" type="HBoxContainer" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Stage2" type="Button" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 42)
+layout_mode = 2
+text = "Stage 2"
+
+[node name="Stage3" type="Button" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 42)
+layout_mode = 2
+text = "Stage 3"
+
 [node name="Settings" type="TextureButton" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons" unique_id=429724761]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(288, 100)

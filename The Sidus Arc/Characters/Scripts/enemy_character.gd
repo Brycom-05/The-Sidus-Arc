@@ -2,22 +2,27 @@ class_name EnemyCharacter extends MapCharacter
 
 # Player cards deal 1-2 damage, so enemies should fall in roughly 2-4 hits.
 const ENEMY_MAX_HP := 4.0
+const DEFAULT_SPRITE: Texture2D = preload("res://icon.svg")
 
 var _hand: Hand
 
-func _init(p_deck: Deck, sprite_texture: Texture2D = null) -> void:
+func _init(p_deck: Deck = null, sprite_texture: Texture2D = null, sprite_offset: Vector2 = Vector2.ZERO) -> void:
 	super()
+	if p_deck == null:
+		return
+	setup(p_deck)
+	var sprite := sprite_texture if sprite_texture != null else DEFAULT_SPRITE
+	scale *= DEFAULT_SPRITE.get_width() / float(sprite.get_width())
+	_add_static_sprite(sprite, sprite_offset)
+	if sprite_texture == null:
+		modulate = Color(1, 0.4, 0.4)
+
+
+func setup(p_deck: Deck) -> void:
 	team = Team.ENEMY
 	max_hp = ENEMY_MAX_HP
 	hp = max_hp
-	if sprite_texture == null:
-		modulate = Color(1, 0.4, 0.4)
-	else:
-		var sprite_size := texture.get_size() * scale
-		texture = sprite_texture
-		scale = Vector2.ONE * (sprite_size.x / texture.get_width())
-		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	
+
 	_hand = Hand.new(p_deck)
 	_hand.draw_starting_hand()
 

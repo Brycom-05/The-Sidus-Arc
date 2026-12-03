@@ -44,9 +44,9 @@ func _init(p_deck: Deck, enemy_texture: Texture2D = null, boss_texture: Texture2
 	modulate = Color.WHITE if boss_texture != null else BOSS_TINT
 
 func _ready() -> void:
+	super._ready()
 	if not died.is_connected(_on_boss_died):
 		died.connect(_on_boss_died)
-	queue_redraw()
 
 func set_ward_crystals(crystals: Array[WardCrystal]) -> void:
 	_ward_crystals.clear()

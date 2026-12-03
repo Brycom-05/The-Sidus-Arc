@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://hxujw6e21o2q" path="res://Cutscenes/cutscenes.gd" id="1_ioakl"]
 [ext_resource type="Script" uid="uid://ca17gdfoc3mx1" path="res://Cutscenes/cutscene_slide.gd" id="2_5dofc"]
 [ext_resource type="Texture2D" uid="uid://bgxlku5aopie0" path="res://icon.svg" id="2_p5rup"]
-[ext_resource type="Texture2D" uid="uid://u2aw2r4mkb8c" path="res://UI/PlayerUI/wizard.png" id="2_yasyy"]
+[ext_resource type="Texture2D" path="res://UI/PlayerUI/player_idle_frame.tres" id="2_yasyy"]
 
 [sub_resource type="Resource" id="Resource_vtp2r"]
 script = ExtResource("2_5dofc")
@@ -42,6 +42,7 @@ mouse_filter = 2
 color = Color(0.10980392, 0.10980392, 0.10980392, 0.64705884)
 
 [node name="PortraitLeft" type="TextureRect" parent="." unique_id=2076388301]
+texture_filter = 1
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 1
 anchors_preset = 2
