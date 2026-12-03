@@ -13,9 +13,9 @@ func _ready() -> void:
 	main_menu.start_game.connect(_on_start_game)
 	
 	
-func _on_start_game() -> void:
+func _on_start_game(stage_index: int) -> void:
 	main_menu.queue_free()
-	level_manager.start_level(0)
+	level_manager.start_level(stage_index)
 	ui_controller.show()
 	$UIController/MainCamera.center_on_map()
 	level_manager.show()
