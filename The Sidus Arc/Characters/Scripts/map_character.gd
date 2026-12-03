@@ -22,6 +22,7 @@ var mana_pool := ManaPool.new(0.0)
 var _current_animation: StringName = &""
 var is_moving:bool = false
 var is_attacking:bool = false
+var _pending_attacks := 0
 var _health_bar_top_padding := 28.0
 
 func _init() -> void:
@@ -31,6 +32,8 @@ func _init() -> void:
 	scale = Vector2(0.5, 0.5)
 
 func _ready() -> void:
+	if animated_sprite != null:
+		animated_sprite.animation_finished.connect(_on_animation_finished)
 	_update_animation()
 	queue_redraw()
 
@@ -72,10 +75,7 @@ func _update_animation() -> void:
 
 
 func play_animation(animation_name: StringName) -> void:
-	if animated_sprite == null or animated_sprite.sprite_frames == null:
-		return
-
-	if not animated_sprite.sprite_frames.has_animation(animation_name):
+	if not _has_animation(animation_name):
 		return
 
 	# Don't restart an animation that is already playing.
@@ -87,30 +87,36 @@ func play_animation(animation_name: StringName) -> void:
 
 
 func play_attack() -> void:
-	if is_dead or is_attacking or animated_sprite == null or animated_sprite.sprite_frames == null:
+	if is_dead or not _has_animation(&"attack"):
 		return
 
-	if not animated_sprite.sprite_frames.has_animation(&"attack"):
+	if is_attacking:
+		_pending_attacks += 1
 		return
 
 	is_attacking = true
-	_current_animation = &"attack"
+	_update_animation()
 
-	# Explicitly restart at frame zero.
-	animated_sprite.play(&"attack")
-	animated_sprite.set_frame_and_progress(0, 0.0)
 
-	# Wait for the one-shot attack to finish.
-	await animated_sprite.animation_finished
+func _on_animation_finished() -> void:
+	if is_dead or animated_sprite.animation != &"attack":
+		return
 
-	if not is_inside_tree() or is_dead:
+	if _pending_attacks > 0:
+		_pending_attacks -= 1
+		animated_sprite.set_frame_and_progress(0, 0.0)
+		animated_sprite.play(&"attack")
 		return
 
 	is_attacking = false
-	_current_animation = &""
-
-	# Return to idle or walk.
 	_update_animation()
+
+
+func _has_animation(animation_name: StringName) -> bool:
+	if animated_sprite == null or animated_sprite.sprite_frames == null:
+		return false
+	var frames := animated_sprite.sprite_frames
+	return frames.has_animation(animation_name) and frames.get_frame_count(animation_name) > 0
 
 
 func get_damage_after_defenses(amount: float) -> float:
@@ -127,6 +133,7 @@ func take_damage(amount: float) -> void:
 		is_dead = true
 		is_attacking = false
 		is_moving = false
+		_pending_attacks = 0
 
 		_update_animation()
 	

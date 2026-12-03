@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cuqehhuo0es5o" path="res://Cutscenes/cutscene_before_level_2.tscn" id="2_before"]
 [ext_resource type="AudioStream" uid="uid://q7csfx4wtydo" path="res://Audio/StageTwo/stage2_backgroundmusic.mp3" id="3_music"]
 [ext_resource type="Texture2D" uid="uid://dwbq5101d1ham" path="res://UI/NPC_UI/magma_monster.png" id="4_magma_monster"]
+[ext_resource type="Texture2D" path="res://Map/Map_Assets/StageTwo/background.png" id="5_backdrop"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,6 +16,9 @@ enemy_deck_ids = Array[int]([1, 1])
 enemy_texture = ExtResource("4_magma_monster")
 enemy_sprite_offset = Vector2(1, -28)
 background_music = ExtResource("3_music")
+backdrop_texture = ExtResource("5_backdrop")
+backdrop_color = Color(0.552941, 0.254902, 0.254902, 1)
+backdrop_cover = true
 tile_sources = Array[int]([2])
 obstacle_tile_sources = Array[int]([3, 4])
 has_mountains = false

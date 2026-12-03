@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dglqvlrh3mi1f" path="res://Characters/Scripts/player_character.gd" id="2_sahuj"]
 [ext_resource type="Texture2D" uid="uid://djddx145hcfhv" path="res://UI/PlayerUI/PlayerCharacter_death.png" id="3_15gxu"]
 [ext_resource type="Texture2D" uid="uid://cbtfympg2oflv" path="res://UI/PlayerUI/PlayerCharacter_spritesheet.png" id="3_p0i8q"]
+[ext_resource type="Texture2D" path="res://UI/PlayerUI/player_idle_frame.tres" id="4_idle"]
 [ext_resource type="Texture2D" uid="uid://bnq8dkappgrx1" path="res://UI/PlayerUI/PlayerCharacter_walk.png" id="5_k55fb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_82tdm"]
@@ -57,10 +58,6 @@ region = Rect2(384, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_y8pph"]
 atlas = ExtResource("3_15gxu")
 region = Rect2(448, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_15gxu"]
-atlas = ExtResource("3_p0i8q")
-region = Rect2(0, 512, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k55fb"]
 atlas = ExtResource("3_p0i8q")
@@ -119,7 +116,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_g4eh6")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"attack",
 "speed": 8.0
 }, {
@@ -148,13 +145,13 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y8pph")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"death",
 "speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_15gxu")
+"texture": ExtResource("4_idle")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_k55fb")

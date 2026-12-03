@@ -1,5 +1,7 @@
 class_name HexMap extends Node2D
 
+signal death_animations_finished
+
 @onready var base_layer: TileMapLayer = $BaseLayer
 @onready var enemy_telegraph_layer: TileMapLayer = $EnemyTelegraphs
 
@@ -26,6 +28,7 @@ const ENEMY_MOVE_TELEGRAPH_ATLAS := Vector2i(1, 0)
 static var _instance: HexMap
 
 var map_characters: Array[MapCharacter] = []
+var _dying_characters: Array[MapCharacter] = []
 var timer: Timer
 var mountain_cells: Dictionary[Vector2i, bool] = {}
 var _mountains: Node2D
@@ -403,10 +406,22 @@ func get_footprint(center: Vector2i, radius: int) -> Array[Vector2i]:
 		frontier = next
 	return cells
 	
-# remove character on death
+func wait_for_death_animations() -> void:
+	if not _dying_characters.is_empty():
+		await death_animations_finished
+
+
 func _on_character_died(character: MapCharacter) -> void:
-	remove_character(character)
-	character.visible = false
+	# Free the tile and remove the character from combat while its sprite finishes.
+	map_characters.erase(character)
+	var sprite := character.animated_sprite
+	if sprite != null and sprite.animation == &"death" and sprite.is_playing():
+		_dying_characters.append(character)
+		await sprite.animation_finished
+		_dying_characters.erase(character)
+		if _dying_characters.is_empty():
+			death_animations_finished.emit()
+	character.hide()
 	character.queue_free()
 
 # Floating text on the map
