@@ -15,7 +15,7 @@ You, the player, has been summoned by Enaria, a wizard with the power to cast sp
 
 **In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
 
-When starting the game, select `START` to begin the game. Mouse1 can be used to move through the dialogue. From here, you will regenerate 2 mana per turn and can move up 1 one space for free. You have a collection of spells in your `Hand`. You can use the card by clicking on it, selecting cast, then selecting a tile. You can cancel casting by pressing `Ecs`. You will receive 1 card per turn up to 5. Some cards do damage and some move you. The card will tell you.
+When starting the game, select `START` to begin the game. Mouse1 can be used to move through the dialogue. From here, you will regenerate 2 mana per turn and can move up 1 one space for free. You have a collection of spells in your `Hand`. You can use the card by clicking on it, selecting cast, then selecting a tile. You can cancel casting by pressing `Esc`. You will receive 1 card per turn up to 5. Some cards do damage and some move you. The card will tell you.
 For the first stage, just wait for the monsters to approach before casting spells where they will move to indicated by the blueish indication. The red outlines indicate where they will attack so you can move out of those as well.
 
 On stage 2, the strategy is very similar. For stage 3, while dodging the attacks, destroy the 2 statues to bring the boss into the next phase. From here, just dodge and use spells directly on the boss. There are also summons from the boss, killing those first may make things easier.
