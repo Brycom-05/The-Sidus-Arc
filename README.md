@@ -2,7 +2,7 @@
 
 ## Summary ##
 
-You, the player, has been summoned by Enaria, a wizard with the power to cast spells with the use of his mana pool and deck of cards. Enaria has been tracking the Astral Syndicate, an organization lead by a villain called Vael, with the goal of using the upcoming comet, The Sidus Arc, to fuel a powerful spell and cause mass destruction to society as we know it. So, you help guide Enaria on an isometric hexagonal battlefield to stop the Astral Syndicate. In this turn-based tactical card strategy game, you utilize cards to help Enaria move and attack. With your power of foresight, you are able to see the intentions of enemies, in order exploit positioning and strategize how to take down the members of the Astral Syndicate. Do you have what it takes to save the world from Vael and the Astral Syndicate?
+You, the player, has been summoned by Enaria, a wizard with the power to cast spells with the use of his mana pool and deck of cards. Enaria has been tracking the Astral Syndicate, an organization lead by a villain called Vael, with the goal of using the upcoming comet, The Sidus Arc, to fuel a powerful spell and cause mass destruction to society as we know it. So, you help guide Enaria on an isometric hexagonal battlefield to get to the Astral Syndicate's hideout. In this turn-based tactical card strategy game, you utilize cards to help Enaria move and attack. With your power of foresight, you are able to see the intentions of enemies, in order exploit positioning and strategize how to take down the members of the Astral Syndicate. Do you have what it takes to save the world from Vael and the Astral Syndicate?
 
 ## Project Resources
 
