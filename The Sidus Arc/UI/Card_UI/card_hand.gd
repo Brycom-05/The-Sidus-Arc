@@ -24,7 +24,7 @@ const STATS_COLOR := Color.WHITE
 
 @onready var actions: HBoxContainer = $Actions
 @onready var card_sounds: CardSounds = $CardSounds
-@onready var play_button: Button = $Actions/Cast
+@onready var play_button: TextureButton = $Actions/Cast
 
 var cards: Array[TextureButton] = []
 var movements: Dictionary[TextureButton, Tween] = {}
@@ -114,15 +114,12 @@ func _art_for(card_data: Card) -> Texture2D:
 		return null
 	return STAGE_ONE_CARDS[key]
 
-# updates to play button
-# Change: only if caster has enough mana
 func _update_play_button() -> void:
-	if selected_card == null or not is_instance_valid(character):
-		play_button.disabled = true
-		return
-	var card_data: Card = card_by_button[selected_card]
-	# disable the play button if we can't play it
-	play_button.disabled = not character.mana_pool.can_play_card(card_data.get_mana_cost()) # Added
+	play_button.disabled = selected_card == null or not is_instance_valid(character)
+	if not play_button.disabled:
+		var card_data: Card = card_by_button[selected_card]
+		play_button.disabled = not character.mana_pool.can_play_card(card_data.get_mana_cost())
+	play_button.self_modulate.a = 0.5 if play_button.disabled else 1.0
 
 # Ask player to choose a tile
 # Card is not removed until tiles are chosen

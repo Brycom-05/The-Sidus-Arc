@@ -12,6 +12,8 @@ const SHIELDED_DAMAGE_MULTIPLIER := 0.25
 const PHASE_ONE_SUMMON_INTERVAL := 3
 const PHASE_TWO_SUMMON_INTERVAL := 2
 const MAX_MINIONS := 2
+const MINION_SPAWN_RANGE := 4
+const MINION_SPRITE_OFFSET := Vector2(1, -256)
 const GUARD_DAMAGE_MULTIPLIER := 0.5
 const EXPOSED_DAMAGE_MULTIPLIER := 1.5
 const EXPOSED_SPELL_DAMAGE := 2.0
@@ -129,7 +131,7 @@ func pick_move() -> bool:
 	_active_boss_turns += 1
 	var summon_interval := PHASE_TWO_SUMMON_INTERVAL if _phase_two else PHASE_ONE_SUMMON_INTERVAL
 	if _active_boss_turns % summon_interval == 0:
-		_summon_minion(map)
+		_summon_minions(map)
 
 	if _phase_two:
 		# Each stance remains active for two committed boss attacks, giving the
@@ -296,35 +298,55 @@ func _enter_phase_two() -> void:
 	if map != null:
 		map.spawn_floating_text(global_position + Vector2(0, -72), "PHASE II", Color(0.82, 0.45, 1.0))
 
-func _summon_minion(map: HexMap) -> void:
+func _summon_minions(map: HexMap) -> void:
 	var minion_count := 0
 	for character: MapCharacter in map.get_characters():
 		if character.is_in_group("boss_minion") and not character.is_dead:
 			minion_count += 1
-	if minion_count >= MAX_MINIONS:
+	var slots := MAX_MINIONS - minion_count
+	if slots <= 0:
 		return
 
-	var spawn_candidates: Array[Vector2i] = []
-	for cell: Vector2i in map.base_layer.get_surrounding_cells(get_tile()):
-		if map.can_place_character(null, cell):
-			spawn_candidates.append(cell)
-	if spawn_candidates.is_empty():
-		for cell: Vector2i in map.get_cells_in_range(get_tile(), 2):
-			if map.can_place_character(null, cell):
-				spawn_candidates.append(cell)
-	if spawn_candidates.is_empty():
-		return
+	var spawn_candidates := _get_minion_spawn_cells(map)
+	for index in range(mini(slots, spawn_candidates.size())):
+		_spawn_minion(map, spawn_candidates[index])
 
+func _get_minion_spawn_cells(map: HexMap) -> Array[Vector2i]:
+	var boss_bounds := (transform * get_animated_sprite_rect().merge(get_health_bar_rect())).grow(4.0)
+	var texture := _minion_texture if _minion_texture != null else DEFAULT_SPRITE
+	var sprite_scale := 0.5 * DEFAULT_SPRITE.get_width() / float(texture.get_width())
+	var sprite_size := texture.get_size() * sprite_scale
+	var sprite_offset := MINION_SPRITE_OFFSET * sprite_scale if _minion_texture != null else Vector2.ZERO
+	# Allow room above the sprite for the minion's health bar and HP label.
+	var minion_bounds := Rect2(sprite_offset - sprite_size * 0.5, sprite_size).grow_side(SIDE_TOP, 24.0)
+
+	var candidates: Array[Vector2i] = []
+	for cell in map.get_cells_in_range(get_tile(), MINION_SPAWN_RANGE):
+		if not map.can_place_character(null, cell):
+			continue
+		var center := map.to_local(map.base_layer.to_global(map.base_layer.map_to_local(cell)))
+		var spawn_bounds := Rect2(center + minion_bounds.position, minion_bounds.size)
+		if not spawn_bounds.intersects(boss_bounds):
+			candidates.append(cell)
+	candidates.shuffle()
+	return candidates
+
+func _spawn_minion(map: HexMap, cell: Vector2i) -> void:
+	var sprite_offset := MINION_SPRITE_OFFSET if _minion_texture != null else Vector2.ZERO
 	var minion := EnemyCharacter.new(
 		CardDatabase.create_deck_from_ids([1, 1]),
-		_minion_texture
+		_minion_texture,
+		sprite_offset
 	)
 	minion.max_hp = 2.0
 	minion.hp = minion.max_hp
-	minion.modulate = Color(1.0, 0.72, 0.48, 1.0)
 	minion.add_to_group("boss_minion")
 	map.add_character(minion)
-	map.place_character(minion, spawn_candidates.pick_random())
+	if _minion_texture != null:
+		minion.animated_sprite.flip_h = true
+	else:
+		minion.modulate = Color(1.0, 0.72, 0.48, 1.0)
+	map.place_character(minion, cell)
 	map.spawn_floating_text(minion.global_position + Vector2(0, -38), "SUMMONED", Color(1.0, 0.72, 0.48))
 
 func _get_triple_volley_targets(player: PlayerCharacter, map: HexMap) -> Array[Vector2i]:

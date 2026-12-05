@@ -2,6 +2,17 @@
 
 [ext_resource type="Script" uid="uid://b2k4gecbnf6lc" path="res://UI/Card_UI/card_hand.gd" id="1"]
 [ext_resource type="Script" uid="uid://cmtu2uu38u558" path="res://UI/Card_UI/card_sounds.gd" id="2"]
+[ext_resource type="Texture2D" path="res://UI/Buttons/card_cast.png" id="3_card_actions"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_back"]
+atlas = ExtResource("3_card_actions")
+region = Rect2(50, 170, 1024, 386)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cast"]
+atlas = ExtResource("3_card_actions")
+region = Rect2(1098, 170, 1024, 386)
+filter_clip = true
 
 [node name="CardHand" type="CanvasLayer" unique_id=114058398]
 
@@ -25,12 +36,18 @@ z_index = 2
 layout_mode = 0
 theme_override_constants/separation = 12
 
-[node name="Back" type="Button" parent="Hand/Actions" unique_id=1091656413]
-custom_minimum_size = Vector2(72, 34)
+[node name="Back" type="TextureButton" parent="Hand/Actions" unique_id=1091656413]
+custom_minimum_size = Vector2(112, 42)
 layout_mode = 2
-text = "Back"
+tooltip_text = "Back"
+texture_normal = SubResource("AtlasTexture_back")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="Cast" type="Button" parent="Hand/Actions" unique_id=62532025]
-custom_minimum_size = Vector2(72, 34)
+[node name="Cast" type="TextureButton" parent="Hand/Actions" unique_id=62532025]
+custom_minimum_size = Vector2(112, 42)
 layout_mode = 2
-text = "Cast"
+tooltip_text = "Cast"
+texture_normal = SubResource("AtlasTexture_cast")
+ignore_texture_size = true
+stretch_mode = 5

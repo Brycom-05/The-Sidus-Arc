@@ -34,10 +34,11 @@ func _init(
 func get_affected_cells() -> Array[Vector2i]:
 	return target_cells
 
-func apply() -> void:
+func apply(spell_audio: AudioStreamPlayer = null) -> void:
 	# A caster that died during the turn cannot finish its attack.
 	if not is_instance_valid(source) or source.is_dead or target_cells.is_empty():
 		return
+	_play_cast_sound(spell_audio)
 	var map := HexMap.instance()
 	source.play_attack()
 	if animation_kind == SpellAnimation.Kind.NONE:

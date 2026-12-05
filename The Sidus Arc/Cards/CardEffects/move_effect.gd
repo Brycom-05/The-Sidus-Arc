@@ -15,7 +15,7 @@ func get_affected_cells() -> Array[Vector2i]:
 
 # Update the new tile right away
 # tweens the sprite from its old spot to the new one
-func apply() -> void:
+func apply(spell_audio: AudioStreamPlayer = null) -> void:
 	# do not apply effect if character dies
 	if not is_instance_valid(character) or character.is_dead:
 		return
@@ -25,6 +25,7 @@ func apply() -> void:
 	if not map.can_place_character(character, destination):
 		print("MoveEffect.apply: destination rejected")
 		return
+	_play_cast_sound(spell_audio)
 	print("MoveEffect.apply: moving")
 	var start_position := character.global_position
 	map.move_character(character, destination)

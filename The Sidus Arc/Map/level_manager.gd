@@ -5,8 +5,9 @@ const MAX_MANA := 10.0
 const STARTING_MANA := 0.0
 const MANA_RECHARGE_PER_TURN := 2.0
 const BACKDROP_COVER_ZOOM := 1.04
+const FINAL_STAGE_INDEX := 2
 
-signal level_completed
+signal game_finished(won: bool)
 
 @onready var targeting: TargetingController = $TargetingController
 
@@ -24,6 +25,8 @@ var cutscene_layer := CanvasLayer.new()
 var player: PlayerCharacter
 var hand: Hand # Added: Hand
 var _backdrop_cover := false
+var _stage_three_boss: BossCharacter
+var _boss_cheat_keys: Dictionary[Key, bool] = {}
 
 const PLAYER_CHARACTER_SCENE: PackedScene = preload("res://Characters/PlayerCharacter.tscn")
 # Enemy Character Scenes
@@ -36,6 +39,30 @@ func _ready() -> void:
 	backdrop_fill.resized.connect(_fit_backdrop)
 	if not levels.is_empty():
 		_set_backdrop(levels[0])
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(_stage_three_boss) or _stage_three_boss.is_dead:
+		return
+	if not (event is InputEventKey):
+		return
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key == KEY_SHIFT or not event.shift_pressed:
+		_boss_cheat_keys.clear()
+		return
+	if not event.pressed or event.is_echo():
+		return
+
+	if key in [KEY_SLASH, KEY_QUESTION] or event.unicode == KEY_QUESTION:
+		_boss_cheat_keys[KEY_QUESTION] = true
+	elif key in [KEY_MINUS, KEY_UNDERSCORE] or event.unicode == KEY_UNDERSCORE:
+		_boss_cheat_keys[KEY_UNDERSCORE] = true
+	else:
+		return
+
+	get_viewport().set_input_as_handled()
+	if _boss_cheat_keys.size() == 2:
+		_boss_cheat_keys.clear()
+		BattleController.instance().defeat_boss_with_cheat(_stage_three_boss)
 
 func play_cutscene(scene: PackedScene, keep_open: bool = false) -> Cutscene:
 	if scene == null:
@@ -57,9 +84,15 @@ func start_level(level: int) -> void:
 		_generate_level_map(level)
 
 	for i: int in range(level, levels.size()):
-		await _run_level(i)
+		var won := await _run_level(i)
+		if not won:
+			background_music.stop()
+			game_finished.emit(false)
+			return
+	background_music.stop()
+	game_finished.emit(true)
 
-func _run_level(i: int) -> void:
+func _run_level(i: int) -> bool:
 	var data: LevelData = levels[i]
 	if data.background_music != null:
 		background_music.stop()
@@ -76,9 +109,11 @@ func _run_level(i: int) -> void:
 	await play_cutscene(data.before_cutscene)
 
 	load_level(i)
-	await level_completed
+	var won: bool = await BattleController.instance().battle_finished
 	await hex_map.wait_for_death_animations()
 	clear_level()
+	if not won:
+		return false
 
 	var after: Cutscene = await play_cutscene(data.after_cutscene, true)
 
@@ -91,6 +126,7 @@ func _run_level(i: int) -> void:
 
 	if after != null:
 		after.queue_free()
+	return true
 
 
 func _sync_background_visibility() -> void:
@@ -143,6 +179,9 @@ func _generate_level_map(index: int) -> void:
 
 
 func clear_level() -> void:
+	_stage_three_boss = null
+	_boss_cheat_keys.clear()
+	UIController.instance().set_active_stage(-1)
 	hex_map.clear_enemy_moves()
 	hex_map.clear_player_action_indicators()
 	hex_map.clear_range()
@@ -192,17 +231,14 @@ func load_level(index: int) -> void:
 		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture, data.boss_texture, data.enemy_sprite_offset)
 		hex_map.add_character(boss)
 		hex_map.place_character(boss, data.boss_start)
+		player.animated_sprite.flip_h = boss.global_position.x < player.global_position.x
 		boss.set_ward_crystals(ward_crystals)
+		if index == FINAL_STAGE_INDEX:
+			_stage_three_boss = boss
 	
 	var hand_ui := get_tree().get_first_node_in_group("card_hand")
 	print("hand_ui: ", hand_ui)
 	targeting.bind(hand_ui, player)
 	
-	var battle := BattleController.instance()
-	if not battle.level_completed.is_connected(_on_battle_level_completed):
-		battle.level_completed.connect(_on_battle_level_completed)
-	battle.start_level()
-
-
-func _on_battle_level_completed() -> void:
-	level_completed.emit()
+	UIController.instance().set_active_stage(index)
+	BattleController.instance().start_level()

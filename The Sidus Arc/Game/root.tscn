@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dligybt2gyu8c" path="res://UI/ui_controller.tscn" id="2_gmmwd"]
 [ext_resource type="PackedScene" uid="uid://ci6212oqnov1g" path="res://Main_Menu/main_menu.tscn" id="2_gurxa"]
 [ext_resource type="PackedScene" uid="uid://cj8bp38wiqkoi" path="res://Map/level_manager.tscn" id="2_ktsxd"]
+[ext_resource type="PackedScene" path="res://UI/Win_Loss/result_screen.tscn" id="5_result"]
 
 [node name="Root" type="Node2D" unique_id=1810839130]
 script = ExtResource("1_ktsxd")
@@ -16,3 +17,7 @@ position = Vector2(591, 414)
 
 [node name="LevelManager" parent="." unique_id=1043546828 instance=ExtResource("2_ktsxd")]
 visible = false
+
+[node name="SpellAudio" type="AudioStreamPlayer" parent="."]
+
+[node name="ResultScreen" parent="." instance=ExtResource("5_result")]
