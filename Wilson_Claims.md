@@ -78,3 +78,39 @@ assessing your claim that has not already been linked above.
 - [MapCharacter](https://github.com/Brycom-05/The-Sidus-Arc/commit/9cc894fd7e4661cb2ad95b64b5f854b7430d018e) - Character scene implementation.
 
 
+
+
+
+
+### Competency Claim: [Versioning and Team Development] [Developed]
+
+**GitHub Username:**  
+**Relevant Game System(s):**  
+
+#### Claim
+
+We organized weekly team meetings to ensure everyone understood what their contributions are and the expectations we had for completing this project on time. This allowed separation of tasks and prevented overlaps and conflicts over responsibility. I personally have been proactive when it came to our weekly meetings and we would inform each other of the progress we have made for the week, and keeping the development process smooth. As for our GitHub repo, I made sure to write consistent commit messages as to make my changes clearer, as well as regularly pushing large updates to separate labeled branches to maintain development history.
+
+#### Technical Approach
+
+I used Git version control while coordinating work between team members. I created individual branches to separate code logic and prevent serious conflicts which would make merging a nightmare. We each clearly divided tasks and communicated with one another about merge conflicts and resolving problems collaboratively as to not accidentally delete each other's work. We also created pull requests before merging and confirmed with one another before making final merges to keep everyone on the same page as well as letting them know to git fetch in order to keep their codebase updated with main.
+
+#### Development and Iteration
+
+Over the course of the project, our project manager Byran organized a clear outline of responsibilities as well as due dates so that our game will be finished before the due date. Communication was a big factor in our success and I would say we did a great job as a group being collaborative and open to each other's requests and updates. We made sure to stick to our weekly meeting as well as updating each other actively on Discord which helped a lot. 
+
+#### Testing and Evaluation
+
+Merging everyone's work into main was smooth with conflicts being minimal. Once again, our active communication is what enabled us to effectively accomplish the game we made. In addition, after large updates the group and I would create pull requests that we'd review so there were never any discrepancies with our final product. Overall, everything went smooth both in version control and working as a group.
+
+### Your Contribution
+
+Everything linked below is a list of my commits and examples of version control.
+
+#### Supporting Evidence
+
+- [MapCharacter](https://github.com/Brycom-05/The-Sidus-Arc/commit/9cc894fd7e4661cb2ad95b64b5f854b7430d018e) - Merging of MapCharacter scene described in previous competency claim.
+- [Version Control](https://github.com/Brycom-05/The-Sidus-Arc/commit/ac0f5ac03010b6443ab2e19c9ac4fbd8ee050ef6) - Example of git fetch to keep my codebase updated with origin/main.
+- [Main Menu](https://github.com/Brycom-05/The-Sidus-Arc/commit/be5f07104ef094a4264364bda1fd413fe177e891) - Commit of my main menu and commit messages.
+
+
