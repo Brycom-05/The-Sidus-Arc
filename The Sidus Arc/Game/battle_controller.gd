@@ -2,29 +2,21 @@ class_name BattleController extends RefCounted
 
 static var _instance: BattleController = null
 
-signal level_completed
+signal battle_finished(won: bool)
 
 var _resolving := false
-
-var resolution_card_effects: Array[CharacterEffectTuple] = []
-
-class CharacterEffectTuple:
-	var character: MapCharacter
-	var effect: CardEffect
-	
-	func _init(p_character: MapCharacter, p_effect: CardEffect) -> void:
-		character = p_character
-		effect = p_effect
+var _spell_audio: AudioStreamPlayer
+var _pending_boss_defeat: BossCharacter
 
 static func instance() -> BattleController:
 	if _instance == null:
 		printerr("Singleton not created yet.")
 	return _instance
 
-static func instantiate() -> void:
+static func instantiate(spell_audio: AudioStreamPlayer) -> void:
 	_instance = BattleController.new()
+	_instance._spell_audio = spell_audio
 	UIController.instance().player_ends_plan_phase.connect(_instance.continue_turn)
-	UIController.instance().card_effect_animation_ended.connect(_instance.play_next_card_effect) # Added
 
 # Call after characters are placed and player's starting hand is dealt
 func start_level() -> void:
@@ -77,14 +69,31 @@ func end_turn() -> void:
 	var status: int = cleanup_phase()
 	
 	if status == 1:
-		print("Level won")
-		level_completed.emit()
+		_complete_level()
 		return
 	if status == -1:
 		print("Level lost")
+		battle_finished.emit(false)
 		return
 	
 	next_turn()
+
+func defeat_boss_with_cheat(boss: BossCharacter) -> void:
+	if _resolving:
+		_pending_boss_defeat = boss
+		return
+	_defeat_boss(boss)
+
+
+func _defeat_boss(boss: BossCharacter) -> void:
+	plan_phase_end()
+	boss.take_damage(boss.hp)
+	_complete_level()
+
+
+func _complete_level() -> void:
+	print("Level won")
+	battle_finished.emit(true)
 
 ##  The AI's committed card, destination, and any target tile are shown to the player.
 func reveal_phase() -> void:
@@ -111,51 +120,38 @@ func plan_phase_end() -> void:
 	PlayerStateMachine.instance().set_player_can_place_cards(false)
 	UIController.instance().refresh_free_move_button()
 
-## Both mages attempt their committed movements. Card effects scheduled to impact 
-## that round are resolved using the resulting positions. Damage is calculated and applied simultaneously.
+## Resolve committed movements before attacks. Finish each cast's animation and sound before the next cast.
 func resolution_phase() -> void:
 	if _resolving:
 		return
-	#UIController.instance().card_effect_animation_ended.connect(play_next_card_effect)
-	resolution_card_effects.clear()
+	_resolving = true
+	var ordered_effects: Array[CardEffect] = []
+	var other_effects: Array[CardEffect] = []
 	# Resolve movement before damage so a character can dodge a telegraphed attack.
 	for character: MapCharacter in HexMap.instance().get_characters():
-		var card_effects: Array[CardEffect] = character.get_card_effects()
-		for effect: CardEffect in card_effects:
-			if effect is not MoveEffect:
-				continue
-			resolution_card_effects.push_back(CharacterEffectTuple.new(
-				character, effect
-			))
-	
-	# Resolve attacks and other non-movement effects after all movement intents.
-	for character: MapCharacter in HexMap.instance().get_characters():
-		var card_effects: Array[CardEffect] = character.get_card_effects()
-		for effect: CardEffect in card_effects:
+		for effect: CardEffect in character.get_card_effects():
 			if effect is MoveEffect:
-				continue
-			resolution_card_effects.push_back(CharacterEffectTuple.new(
-				character, effect
-			))
-	
-	_resolving = true	
-	play_next_card_effect()
+				ordered_effects.append(effect)
+			else:
+				other_effects.append(effect)
+	ordered_effects.append_array(other_effects)
 
-func play_next_card_effect() -> void:
-	if not _resolving:
-		return
-		
-	if resolution_card_effects.is_empty():
-		_resolving = false
+	for effect in ordered_effects:
+		await effect.apply(_spell_audio)
+		if _spell_audio.playing:
+			await _spell_audio.finished
+		if _get_player() == null:
+			break
+		if is_instance_valid(_pending_boss_defeat) and not _pending_boss_defeat.is_dead:
+			break
+
+	_resolving = false
+	var boss := _pending_boss_defeat
+	_pending_boss_defeat = null
+	if is_instance_valid(boss) and not boss.is_dead and _get_player() != null:
+		_defeat_boss(boss)
+	else:
 		end_turn()
-		return
-		
-	var next_effect: CharacterEffectTuple = resolution_card_effects.pop_front()
-	# Effects may be asynchronous: finish movement/projectile/impact animation
-	# before signaling the queue to start the next effect.
-	await next_effect.effect.apply()
-	#CardController.instance().execute_card_effect(next_effect.character, next_effect.effect)
-	UIController.instance().play_effect(next_effect.effect)
 
 ## The game checks for victory or defeat, discards played cards, 
 ## draws replacements when possible, updates the round counter, and generates the AI's next intent.

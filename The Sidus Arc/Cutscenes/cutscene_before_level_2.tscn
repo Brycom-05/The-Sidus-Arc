@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://ca17gdfoc3mx1" path="res://Cutscenes/cutscene_slide.gd" id="2_5dofc"]
 [ext_resource type="Texture2D" uid="uid://bgxlku5aopie0" path="res://icon.svg" id="2_p5rup"]
 [ext_resource type="Texture2D" path="res://UI/PlayerUI/player_idle_frame.tres" id="2_yasyy"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/skip_button.tscn" id="skip_button"]
 
 [sub_resource type="Resource" id="Resource_vtp2r"]
 script = ExtResource("2_5dofc")
@@ -100,14 +101,5 @@ size_flags_vertical = 1
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 2
 
-[node name="SkipButton" type="Button" parent="." unique_id=1300546294]
-custom_minimum_size = Vector2(80, 40)
+[node name="SkipButton" parent="." unique_id=1300546294 instance=ExtResource("skip_button")]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -80.0
-offset_top = 20.0
-offset_bottom = 60.0
-grow_horizontal = 0
-text = "Skip"

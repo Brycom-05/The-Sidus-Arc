@@ -1,16 +1,20 @@
 [gd_scene format=3 uid="uid://b37s08pxe0oia"]
 
 [ext_resource type="Script" uid="uid://bkl1nus121af4" path="res://UI/Tutorial/tutorial_button.gd" id="1_c742t"]
+[ext_resource type="Texture2D" path="res://UI/Buttons/Tutorial_Sign.png" id="2_sign"]
 
 [node name="TutorialButton" type="CanvasLayer" unique_id=70425462]
 script = ExtResource("1_c742t")
 
-[node name="Button" type="Button" parent="." unique_id=2127475883]
+[node name="Button" type="TextureButton" parent="." unique_id=2127475883]
 offset_left = 17.0
 offset_top = 16.0
-offset_right = 86.0
-offset_bottom = 47.0
+offset_right = 217.0
+offset_bottom = 116.0
 focus_mode = 0
-text = "Tutorial"
+tooltip_text = "Tutorial"
+texture_normal = ExtResource("2_sign")
+ignore_texture_size = true
+stretch_mode = 5
 
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://dqc7lb2u8et3v" path="res://UI/End_Turn/end_turn_hover.gd" id="6_end_turn_hover"]
 [ext_resource type="PackedScene" uid="uid://ch6dpxxqh7kmo" path="res://UI/Tutorial/tutorial.tscn" id="8_tbatp"]
 [ext_resource type="PackedScene" uid="uid://b37s08pxe0oia" path="res://UI/Tutorial/tutorial_button.tscn" id="9_er8tw"]
+[ext_resource type="Texture2D" path="res://UI/Buttons/Free_Step.png" id="10_free_step"]
+[ext_resource type="PackedScene" path="res://UI/Battle_Settings/battle_settings.tscn" id="11_battle_settings"]
 
 [node name="UIController" type="Node2D" unique_id=486333169]
 script = ExtResource("1_mx0gf")
@@ -49,9 +51,39 @@ offset_bottom = 89.0
 texture_normal = ExtResource("5_end_turn")
 stretch_mode = 6
 
+[node name="FreeMoveButton" type="TextureButton" parent="EndTurn"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -224.0
+offset_right = -16.0
+offset_bottom = -124.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Free Step. Blue M = movement destination; gold numbered tiles = attacks per tile. Move one adjacent hex once per turn without spending a card."
+texture_normal = ExtResource("10_free_step")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Status" type="Label" parent="EndTurn/FreeMoveButton"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -13.0
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
+
 [node name="Tutorial" parent="." unique_id=824431307 instance=ExtResource("8_tbatp")]
 
 [node name="TutorialButton" parent="." unique_id=70425462 instance=ExtResource("9_er8tw")]
 
+[node name="BattleSettings" parent="." instance=ExtResource("11_battle_settings")]
+
 [connection signal="pressed" from="EndTurn/HoverArea/EndTurnButton" to="." method="_on_end_turn_button_pressed"]
+[connection signal="pressed" from="EndTurn/FreeMoveButton" to="." method="_on_free_move_button_pressed"]
 [connection signal="start_tutorial" from="TutorialButton" to="." method="_on_tutorial_button_start_tutorial"]

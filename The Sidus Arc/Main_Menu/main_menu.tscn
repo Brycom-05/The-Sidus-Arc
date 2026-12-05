@@ -8,6 +8,17 @@
 [ext_resource type="Texture2D" uid="uid://c2e18c8k15jdt" path="res://Main_Menu/Assets/Buttons/settings_button.png" id="4_mp05l"]
 [ext_resource type="Texture2D" uid="uid://do17ycqwf0i7q" path="res://Main_Menu/Assets/Buttons/quit_button.png" id="5_al2h2"]
 [ext_resource type="AudioStream" uid="uid://dgjjpdoxnwmb" path="res://Audio/Loading_Screen/Massive Aglow - Para Dot.mp3" id="6_music"]
+[ext_resource type="Texture2D" uid="uid://1jpu5jaipsrp" path="res://UI/Buttons/stage2&3.png" id="7_stage_signs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_2"]
+atlas = ExtResource("7_stage_signs")
+region = Rect2(77, 192, 994, 340)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_3"]
+atlas = ExtResource("7_stage_signs")
+region = Rect2(1099, 192, 994, 340)
+filter_clip = true
 
 [node name="MainMenu" type="Node2D" unique_id=2133877696]
 script = ExtResource("1_lpfbm")
@@ -90,21 +101,29 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="StageButtons" type="HBoxContainer" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="Stage2" type="Button" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
+[node name="Stage2" type="TextureButton" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 42)
+custom_minimum_size = Vector2(128, 44)
 layout_mode = 2
-text = "Stage 2"
+tooltip_text = "Stage 2"
+texture_normal = SubResource("AtlasTexture_stage_2")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="Stage3" type="Button" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
+[node name="Stage3" type="TextureButton" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons/StageButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 42)
+custom_minimum_size = Vector2(128, 44)
 layout_mode = 2
-text = "Stage 3"
+tooltip_text = "Stage 3"
+texture_normal = SubResource("AtlasTexture_stage_3")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Settings" type="TextureButton" parent="Menu/MenuRoot/MarginContainer/Layout/Buttons" unique_id=429724761]
 unique_name_in_owner = true

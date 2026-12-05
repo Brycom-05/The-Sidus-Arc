@@ -5,6 +5,8 @@ var _dragging := false
 var _grab_offset := Vector2.ZERO
 var _resting_z_index := 0
 
+@onready var hit_audio: AudioStreamPlayer = $HitAudio
+
 #func _init() -> void:
 	#super()
 	#scale = Vector2.ONE
@@ -13,6 +15,12 @@ var _resting_z_index := 0
 
 func setup(p_deck: Deck) -> void:
 	hand = Hand.new(p_deck)
+
+
+func take_damage(amount: float) -> void:
+	if not is_dead and amount > 0.0:
+		hit_audio.play()
+	super.take_damage(amount)
 
 #func _unhandled_input(event: InputEvent) -> void:
 	#if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

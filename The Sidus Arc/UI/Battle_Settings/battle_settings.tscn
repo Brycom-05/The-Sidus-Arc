@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/Battle_Settings/battle_settings.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://UI/Buttons/gear.png" id="2_gear"]
+[ext_resource type="Texture2D" path="res://UI/Buttons/main_menu.png" id="3_menu"]
+[ext_resource type="Texture2D" path="res://Main_Menu/Assets/Buttons/Settings/audio_button.png" id="4_audio"]
+[ext_resource type="Texture2D" path="res://Main_Menu/Assets/Buttons/Settings/audio_slider.png" id="5_track"]
+[ext_resource type="Texture2D" path="res://Main_Menu/Assets/Buttons/Settings/audio_slider_progress.png" id="6_fill"]
+[ext_resource type="Texture2D" path="res://Main_Menu/Assets/Buttons/Settings/audio_slidder_grabber.png" id="7_grabber"]
+[ext_resource type="Texture2D" path="res://Main_Menu/Assets/Buttons/Settings/audio_slider_grabber_hover.png" id="8_grabber_hover"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.104, 0.081, 0.083, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.34, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_slider"]
+
+[node name="BattleSettings" type="CanvasLayer"]
+layer = 10
+visible = false
+script = ExtResource("1_settings")
+
+[node name="ClickAway" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -446.0
+offset_top = 82.0
+offset_right = -16.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Audio" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AudioLabel" type="TextureRect" parent="Panel/Content/Audio"]
+custom_minimum_size = Vector2(154, 44)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_audio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Track" type="Control" parent="Panel/Content/Audio"]
+custom_minimum_size = Vector2(236, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Artwork" type="Control" parent="Panel/Content/Audio/Track"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -256.0
+offset_top = -96.0
+offset_right = 256.0
+offset_bottom = 96.0
+scale = Vector2(0.42, 0.42)
+pivot_offset = Vector2(256, 96)
+mouse_filter = 2
+
+[node name="AudioProgress" type="TextureProgressBar" parent="Panel/Content/Audio/Track/Artwork"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 32.0
+offset_right = 512.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture_under = ExtResource("5_track")
+texture_progress = ExtResource("6_fill")
+texture_progress_offset = Vector2(49, 40)
+
+[node name="VolumeSlider" type="HSlider" parent="Panel/Content/Audio/Track/Artwork"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+tooltip_text = "Master volume"
+step = 1.0
+theme_override_icons/grabber = ExtResource("7_grabber")
+theme_override_icons/grabber_highlight = ExtResource("8_grabber_hover")
+theme_override_styles/slider = SubResource("StyleBoxEmpty_slider")
+theme_override_styles/grabber_area = SubResource("StyleBoxEmpty_slider")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxEmpty_slider")
+
+[node name="MainMenu" type="TextureButton" parent="Panel/Content"]
+custom_minimum_size = Vector2(178, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Main Menu"
+texture_normal = ExtResource("3_menu")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Gear" type="TextureButton" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 76.0
+grow_horizontal = 0
+tooltip_text = "Settings"
+texture_normal = ExtResource("2_gear")
+ignore_texture_size = true
+stretch_mode = 5
+
+[connection signal="gui_input" from="ClickAway" to="." method="_on_click_away_gui_input"]
+[connection signal="value_changed" from="Panel/Content/Audio/Track/Artwork/VolumeSlider" to="." method="_on_volume_changed"]
+[connection signal="pressed" from="Panel/Content/MainMenu" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="Gear" to="." method="_on_gear_pressed"]

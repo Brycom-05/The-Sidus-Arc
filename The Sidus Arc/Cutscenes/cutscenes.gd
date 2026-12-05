@@ -4,6 +4,7 @@ signal finished
 
 @export_multiline var text: String = ""
 @export var slides: Array[CutsceneSlide] = []
+@export var right_portrait_tint := Color(1, 0.4, 0.4)
 
 @onready var overlay: ColorRect = $Background
 @onready var text_box: Control = $TextBox
@@ -11,13 +12,13 @@ signal finished
 @onready var portrait_left: TextureRect = get_node_or_null("PortraitLeft")
 @onready var portrait_right: TextureRect = get_node_or_null("PortraitRight")
 #currently added skip button for testing, can remove after if needed
-@onready var skip_button: Button = get_node_or_null("SkipButton") 
+@onready var skip_button: BaseButton = get_node_or_null("SkipButton")
 
 var _index: int = 0
 
 func _ready() -> void:
 	if portrait_right:
-		portrait_right.modulate = Color(1, 0.4, 0.4)
+		portrait_right.modulate = right_portrait_tint
 	if slides.is_empty():
 		label.text = text
 	else:

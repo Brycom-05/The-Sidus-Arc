@@ -5,6 +5,7 @@ signal back_pressed
 
 
 const MAIN_MENU_SCENE := "res://Game/root.tscn"
+const MasterVolume = preload("res://Audio/master_volume.gd")
 
 
 @onready var back_button: TextureButton = %Back
@@ -23,10 +24,7 @@ func _ready() -> void:
 	)
 	fullscreen_button.toggled.connect(_on_fullscreen_toggled)
 
-	var bus_index := AudioServer.get_bus_index("Master")
-	var current_volume := 0.0
-	if not AudioServer.is_bus_mute(bus_index):
-		current_volume = clampf(round(db_to_linear(AudioServer.get_bus_volume_db(bus_index)) * 100.0), 0.0, 100.0)
+	var current_volume := MasterVolume.get_percent()
 
 	volume_slider.min_value = 0
 	volume_slider.max_value = 100
@@ -52,16 +50,4 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	volume_progress.value = value
-	
-	var bus_index = AudioServer.get_bus_index("Master")
-
-	# Convert percentage to decibels
-	if value <= 0:
-		AudioServer.set_bus_mute(bus_index, true)
-	else:
-		AudioServer.set_bus_mute(bus_index, false)
-		AudioServer.set_bus_volume_db(
-			bus_index,
-			linear_to_db(value / 100.0)
-		)
-		
+	MasterVolume.set_percent(value)
