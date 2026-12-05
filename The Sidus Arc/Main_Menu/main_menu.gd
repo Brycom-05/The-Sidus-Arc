@@ -5,6 +5,7 @@ signal start_game(stage_index: int)
 
 
 @onready var start_button: TextureButton = %Start
+@onready var stage_buttons: HBoxContainer = %StageButtons
 @onready var settings_button: TextureButton = %Settings
 @onready var quit_button: TextureButton = %Quit
 @onready var background_music: AudioStreamPlayer = $BackgroundMusic
@@ -30,7 +31,21 @@ func _ready() -> void:
 
 	start_button.grab_focus()
 
-	
+
+func _input(event: InputEvent) -> void:
+	if not menu_layer.visible or not (event is InputEventKey):
+		return
+
+	if not event.pressed or event.is_echo():
+		return
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key == KEY_A:
+		stage_buttons.visible = not stage_buttons.visible
+		if not stage_buttons.visible and get_viewport().gui_get_focus_owner() == null:
+			start_button.grab_focus()
+		get_viewport().set_input_as_handled()
+
+
 func _on_start_pressed(stage_index: int) -> void:
 	background_music.stop()
 	start_game.emit(stage_index)

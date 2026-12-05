@@ -9,6 +9,7 @@ const SpellAnimation = preload("res://Cards/CardEffects/spell_animation.gd")
 ## id: int {
 ## 	title: String
 ## 	mana_cost: int
+## 	cast_sound: AudioStream
 ## 	capabilities: Array[CardCapability]
 ##		Each object is a movement or attack
 ## card_art: Texture2D
@@ -17,6 +18,7 @@ static var CARDS: Dictionary = {
 	1: {
 		"title": "fireball",
 		"mana_cost": 3,
+		"cast_sound": preload("res://Audio/Spells/fireball.mp3"),
 		"capabilities": [
 			# Strong center impact with weaker adjacent splash damage.
 			{"type": "attack", "attack_range": 2, "damage": 2, "area": 1, "splash_damage": 1, "animation": SpellAnimation.Kind.FIREBALL},
@@ -26,6 +28,7 @@ static var CARDS: Dictionary = {
 	2: {
 		"title": "mana blast",
 		"mana_cost": 2,
+		"cast_sound": preload("res://Audio/Spells/mana.mp3"),
 		"capabilities": [
 			# Reliable single-target damage; gains +1 damage at adjacent range.
 			{"type": "attack", "attack_range": 2, "damage": 2, "adjacent_bonus": 1, "animation": SpellAnimation.Kind.MANA}
@@ -35,6 +38,7 @@ static var CARDS: Dictionary = {
 	3: {
 		"title": "ice blast",
 		"mana_cost": 2,
+		"cast_sound": preload("res://Audio/Spells/ice.mp3"),
 		"capabilities": [
 			# Lower damage, but longest reach in the starter attack set.
 			{"type": "attack", "attack_range": 4, "damage": 1, "animation": SpellAnimation.Kind.ICE}
@@ -44,6 +48,7 @@ static var CARDS: Dictionary = {
 	4: {
 		"title": "dash",
 		"mana_cost": 1,
+		"cast_sound": preload("res://Audio/Spells/dash.mp3"),
 		"capabilities": [
 			{"type": "movement", "movement_range": 2},
 		]
@@ -52,6 +57,7 @@ static var CARDS: Dictionary = {
 	5: {
 		"title": "wind blast",
 		"mana_cost": 1,
+		"cast_sound": preload("res://Audio/Spells/wind.mp3"),
 		"capabilities": [
 			# Cheap, medium-range chip damage.
 			{"type": "attack", "attack_range": 3, "damage": 1, "animation": SpellAnimation.Kind.WIND}
@@ -79,7 +85,8 @@ static func create_card(card_id: int) -> Card:
 		card_id,
 		data["title"],
 		data["mana_cost"],
-		capabilities
+		capabilities,
+		data.get("cast_sound")
 	)
 
 ## Helper to build a full starter deck from an array of IDs.[br]

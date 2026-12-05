@@ -2,3 +2,6 @@ stage1 background music: Bustling Village Request - Peritune
 stage2 background music: Sound by Slowdown
 bossfight background music: School of Wizardry by BrunuhVille
 loading screen music: Massive Aglow by Para Dot
+spell/card/button sound effects come from the website: https://pixabay.com/ (free to use)
+Win Screen music: Going The Distance - From "Rocky" Soundtrack / Remastered 2006
+Loss Screen music: Scheming Weasel (Faster) Kevin MacLeod

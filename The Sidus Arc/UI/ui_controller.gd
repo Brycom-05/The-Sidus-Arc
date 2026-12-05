@@ -7,19 +7,22 @@ static var _instance: UIController = null
 @onready var card_hand_layer: CanvasLayer = $CardHand
 @onready var player_ui_layer: CanvasLayer = $PlayerUI
 @onready var end_turn_layer: CanvasLayer = $EndTurn
+@onready var tutorial_button_layer: CanvasLayer = $TutorialButton
+@onready var battle_settings: CanvasLayer = $BattleSettings
+@onready var _free_move_button: TextureButton = $EndTurn/FreeMoveButton
+@onready var _free_move_status: Label = $EndTurn/FreeMoveButton/Status
 
 var _mana_pool: ManaPool
 var _player_character: PlayerCharacter
 
 # signals for game-logic to wait on
 signal player_ends_plan_phase
-signal card_effect_animation_ended
 signal free_move_requested
 signal cancel_targeting_requested
 
-var _free_move_button: Button
 var _card_targeting_active := false
 var _free_move_selection_active := false
+var _active_stage := -1
 
 static func instance() -> UIController:
 	if _instance == null:
@@ -29,29 +32,9 @@ static func instance() -> UIController:
 func _ready() -> void:
 	_instance = self
 	visibility_changed.connect(_sync_visibility)
-	_create_free_move_button()
-	_sync_visibility()
-
-
-
-func _create_free_move_button() -> void:
-	_free_move_button = Button.new()
-	_free_move_button.name = "FreeMoveButton"
-	_free_move_button.text = "Free Step"
-	_free_move_button.tooltip_text = "Blue M = movement destination; gold numbered tiles = attacks per tile. Move one adjacent hex once per turn without spending a card."
-	_free_move_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_free_move_button.anchor_left = 1.0
-	_free_move_button.anchor_top = 1.0
-	_free_move_button.anchor_right = 1.0
-	_free_move_button.anchor_bottom = 1.0
-	_free_move_button.offset_left = -350.0
-	_free_move_button.offset_top = -92.0
-	_free_move_button.offset_right = -230.0
-	_free_move_button.offset_bottom = -32.0
-	_free_move_button.add_theme_font_size_override("font_size", 16)
-	$EndTurn.add_child(_free_move_button)
-	_free_move_button.pressed.connect(_on_free_move_button_pressed)
+	$Tutorial.visibility_changed.connect(_sync_settings_visibility)
 	_refresh_free_move_button()
+	_sync_visibility()
 
 
 func _on_free_move_button_pressed() -> void:
@@ -87,18 +70,34 @@ func _refresh_free_move_button() -> void:
 	var state := PlayerStateMachine.instance()
 	var available: bool = state.can_use_free_move()
 	var planning: bool = state.get_player_can_place_cards()
-	_free_move_button.text = "Choose Tile" if _free_move_selection_active else ("Free Step" if available else "Moved")
 	_free_move_button.disabled = (not planning or not available or _card_targeting_active or _free_move_selection_active)
+	_free_move_button.self_modulate.a = 0.5 if _free_move_button.disabled else 1.0
+	_free_move_status.text = "Choose Tile" if _free_move_selection_active else ("" if available else "Moved")
 
 
 func _sync_visibility() -> void:
 	card_hand_layer.visible = visible
 	player_ui_layer.visible = visible
 	end_turn_layer.visible = visible
+	tutorial_button_layer.visible = visible and _active_stage == 0
+	_sync_settings_visibility()
 	main_camera.enabled = visible
 	main_camera.set_process(visible)
 	if visible:
 		main_camera.make_current()
+
+
+func set_active_stage(index: int) -> void:
+	_active_stage = index
+	tutorial_button_layer.visible = visible and index == 0
+	if index != 0 and $Tutorial.visible:
+		$Tutorial.end_tutorial()
+	_sync_settings_visibility()
+
+
+func _sync_settings_visibility() -> void:
+	battle_settings.visible = visible and _active_stage >= 0 and not $Tutorial.visible
+
 
 func show_player_hand(player: PlayerCharacter) -> void:
 	$CardHand/Hand.setup(player.hand, player)
@@ -120,12 +119,6 @@ func _update_health_bar() -> void:
 func _update_mana_bar() -> void:
 	if _mana_pool != null:
 		player_stats_ui.set_mana(_mana_pool.get_mana(), _mana_pool.get_max_mana())
-
-## TODO Call after resolution phases
-func play_effect(card_effect: CardEffect) -> void:
-	# Play animation
-	# Update ui for those effects
-	card_effect_animation_ended.emit()
 
 func _on_end_turn_button_pressed() -> void:
 	if PlayerStateMachine.instance().get_player_can_place_cards():

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cbtfympg2oflv" path="res://UI/PlayerUI/PlayerCharacter_spritesheet.png" id="3_p0i8q"]
 [ext_resource type="Texture2D" path="res://UI/PlayerUI/player_idle_frame.tres" id="4_idle"]
 [ext_resource type="Texture2D" uid="uid://bnq8dkappgrx1" path="res://UI/PlayerUI/PlayerCharacter_walk.png" id="5_k55fb"]
+[ext_resource type="AudioStream" path="res://Audio/Player/hit.mp3" id="6_hit"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_82tdm"]
 atlas = ExtResource("3_p0i8q")
@@ -197,3 +198,6 @@ script = ExtResource("2_sahuj")
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_d2gv0")
 frame_progress = 0.6804014
+
+[node name="HitAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_hit")
