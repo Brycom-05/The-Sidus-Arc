@@ -68,8 +68,20 @@ I did work created the camera, creating tile indicators(attack, move), some debu
 ### Joint Contributions
 No pair programming was done, but the story for the game was created jointly.
 
+
+## Wilson Chan
+### Technical Artist
+Responsible for overlooking the game's art design choices, theme, and how textures/animations respond to gameplay.
+### User Experience
+Lead the team's play testing, observing how new players interact with the game, and resolve any confusing parts.
+### Contributions outside of roles
+I created the quality of life controls such as the main menu, settings menu, as well as helping with the organizing of each level.
+### Joint Contributions
+No pair programming was done, but the story for the game was created jointly. In addition, parts of the User Interface design choices were collaborated with Noah responsible for User and Interface.
+
 ### Claims
-[Gabriel McKay's Claims Here](./Gabriel_Claims.md)
+[Gabriel McKay's Claims Here](./Gabriel_Claims.md) <br>
+[Wilson Chan's Claims Here](./Wilson_Claims.md)
 
 
 
