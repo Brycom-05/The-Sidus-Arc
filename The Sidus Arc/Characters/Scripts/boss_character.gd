@@ -35,8 +35,8 @@ var _boss_stance: int = BossStance.ARCANE_GUARD
 var _last_announced_stance := -1
 var _minion_texture: Texture2D
 
-func _init(p_deck: Deck, enemy_texture: Texture2D = null, boss_texture: Texture2D = null) -> void:
-	super(p_deck, boss_texture if boss_texture != null else enemy_texture)
+func _init(p_deck: Deck, enemy_texture: Texture2D = null, boss_texture: Texture2D = null, texture_offset: Vector2 = Vector2(0, 0)) -> void:
+	super(p_deck, boss_texture if boss_texture != null else enemy_texture, texture_offset)
 	max_hp = PHASE_ONE_HP
 	hp = max_hp
 	_minion_texture = enemy_texture

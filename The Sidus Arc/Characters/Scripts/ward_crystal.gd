@@ -5,7 +5,7 @@ const CRYSTAL_FILL := Color(0.20, 0.86, 1.0, 1.0)
 const CRYSTAL_EDGE := Color(0.72, 0.98, 1.0, 1.0)
 const WARD_SPRITE_SIZE := 57.6
 
-func _init(sprite_texture: Texture2D = null, flip_h: bool = false) -> void:
+func _init(sprite_texture: Texture2D = null, flip_h: bool = false, sprite_offset: Vector2 = Vector2.ZERO) -> void:
 	super()
 	team = Team.ENEMY
 	max_hp = CRYSTAL_HP
@@ -14,7 +14,8 @@ func _init(sprite_texture: Texture2D = null, flip_h: bool = false) -> void:
 	if sprite_texture != null:
 		var sprite_size := sprite_texture.get_size()
 		scale = Vector2.ONE * (WARD_SPRITE_SIZE / maxf(sprite_size.x, sprite_size.y))
-		_add_static_sprite(sprite_texture, Vector2.ZERO, flip_h)
+		print(scale)
+		_add_static_sprite(sprite_texture, sprite_offset, flip_h)
 	name = "Ward Crystal"
 
 func _draw() -> void:

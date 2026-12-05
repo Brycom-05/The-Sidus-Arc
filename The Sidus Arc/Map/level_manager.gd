@@ -182,14 +182,14 @@ func load_level(index: int) -> void:
 
 	var ward_crystals: Array[WardCrystal] = []
 	for cell: Vector2i in data.ward_starts:
-		var crystal := WardCrystal.new(data.ward_texture, data.ward_flip_h)
+		var crystal := WardCrystal.new(data.ward_texture, data.ward_flip_h, Vector2(1, -256))
 		hex_map.add_character(crystal)
 		hex_map.place_character(crystal, cell)
 		ward_crystals.append(crystal)
 
 	if data.boss_start.x >= 0 and data.boss_start.y >= 0:
 		var empty_boss_deck: Array[Card] = []
-		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture, data.boss_texture)
+		var boss := BossCharacter.new(Deck.new(empty_boss_deck), data.enemy_texture, data.boss_texture, data.enemy_sprite_offset)
 		hex_map.add_character(boss)
 		hex_map.place_character(boss, data.boss_start)
 		boss.set_ward_crystals(ward_crystals)
