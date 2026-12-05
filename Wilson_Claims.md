@@ -114,3 +114,37 @@ Everything linked below is a list of my commits and examples of version control.
 - [Main Menu](https://github.com/Brycom-05/The-Sidus-Arc/commit/be5f07104ef094a4264364bda1fd413fe177e891) - Commit of my main menu and commit messages.
 
 
+
+
+### Competency Claim: [Design Context] [Developed]
+
+**GitHub Username: wilsomc**  
+**Relevant Game System(s): MapCharacter, Animations**  
+
+#### Claim
+
+The competency I am claiming is design context. Since our game featured a turn based attack system, I wanted the character to have animations. Given the time constraint of this project, I created simple animations for the character which make the attack sequences feel more alive. I designed a structured animation system to manage character animations and transitions consistently across different gameplay states. By separating animation behavior from combat logic, I aimed to make character animations reusable, easier to maintain, and responsive to gameplay events. This allowed animations such as idle and attack to be triggered based on character actions without binding visual behavior to the combat logic.
+
+#### Technical Approach
+
+Used Godot's built-in ```AnimationTree``` and ```AnimationPlayer``` nodes to implement the overall animations. I reworked our collaborative ```MapCharacter.gd``` script to dynamically manage character actions such as attacking, idle, and dying. In addition, I created a reusable ```MapCharacter.tscn``` scene which could be inherited to create new characters such as the ```PlayerCharacter``` and ```EnemyCharacter```. I chose this approach to centralize shared MapCharacter functionality, reduce code duplication, and ensure new characters could reuse existing animation logic while maintaining their own specialized behaviors (e.g Enemies having their own AI).
+
+#### Development and Iteration
+
+Initially, I used the AnimationTreeStateMachine to manage character animations, but encountered issues with animations repeating and transitioning incorrectly. I then opted for a programic solution where the ```MapCharacter.gd``` script was responsible for animation management by playback tracking and queued attacks. This worked much better and gave one source of truth for animation management that worked effectively.
+
+#### Testing and Evaluation
+
+The testing mainly came from testing and playing the game to see how they felt and if there were any noticeable bugs that had to be addressed. The animations work as intended as they smoothly transition from one state to another. This implementation satisfied its intended purpose where the animations provide a visual response for their actions and help inform what their actions did in the game.
+
+### Your Contribution
+
+Everything in the evidence below is stuff that I worked on. I used AI to help debug some issues I had when trying to patch bugs that had occured while creating transition logic for the animations. All knowledge of AnimationPlayer and AnimationTrees were primarily learned from Exercise 1 and I reused similar transition logic to create my own implementation outlined in ```MapCharacter```. All animations sheets and sprite sheets were created by me using an online pixel art maker called [Pixilart](https://www.pixilart.com/).
+
+#### Supporting Evidence
+
+- [MapCharacter Initial Version](https://github.com/Brycom-05/The-Sidus-Arc/commit/8f2e4e7262e28fa44ca4bed21fa7632c854a1de4) - Character scene implementation and foundational nodes.
+- [MapCharacter](https://github.com/Brycom-05/The-Sidus-Arc/commit/9cc894fd7e4661cb2ad95b64b5f854b7430d018e) - Final animation implementation and MapCharacter scene.
+
+
+
