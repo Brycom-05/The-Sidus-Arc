@@ -67,7 +67,8 @@ I created a tutorial that the player can reference to see general information ab
 I did work created the camera, creating tile indicators(attack, move), some debugging around tile map offsets. I helped with the story of the game as well.
 ### Joint Contributions
 No pair programming was done, but the story for the game was created jointly.
-
+### Claims
+[Gabriel McKay's Claims Here](./Gabriel_Claims.md)
 
 ## Wilson Chan
 ### Technical Artist
@@ -80,7 +81,6 @@ I created the quality of life controls such as the main menu, settings menu, as 
 No pair programming was done, but the story for the game was created jointly. In addition, parts of the User Interface design choices were collaborated with Noah responsible for User and Interface.
 
 ### Claims
-[Gabriel McKay's Claims Here](./Gabriel_Claims.md) <br>
 [Wilson Chan's Claims Here](./Wilson_Claims.md)
 
 
