@@ -147,4 +147,43 @@ Everything in the evidence below is stuff that I worked on. I used AI to help de
 - [MapCharacter](https://github.com/Brycom-05/The-Sidus-Arc/commit/9cc894fd7e4661cb2ad95b64b5f854b7430d018e) - Final animation implementation and MapCharacter scene.
 
 
+### Competency Claim: [Evaluation and Iteration] [Developed]
 
+**GitHub Username: wilsomc**  
+**Relevant Game System(s): Animation Manager**  
+
+#### Claim
+
+I demonstrated my ability to evaluate gameplay systems through repeated testing, debugging, and refinement. I tested the reliability of my character animation system by testing and playing different character actions and identifying issues with animation playback, state transitions, and consecutive attacks.
+
+#### Technical Approach
+
+I evaluated my implementations by testing individual character behaviors and examining how they interacted with other gameplay systems. I focused on verifying that character animations and visual feedback behaved as expected under different gameplay conditions.
+
+Animation testing and state management
+- Tested character animations across different states, including idle, movement, attacking, and death.
+- Evaluated animation transitions to ensure that characters returned to the appropriate state after completing an action.
+- Used _current_animation to track animation playback and prevent unnecessary animation restarts.
+- Implemented _pending_attacks to manage consecutive attacks without interrupting the current animation.
+- Used the animation_finished signal to evaluate when an attack had completed and trigger the appropriate subsequent animation.
+- Verified animation priority through _update_animation(), ensuring that death took priority over attacking, attacking over movement, and movement over idle.
+
+#### Development and Iteration
+
+Throughout development, I tried several different implementations, some of which did not work and had me refine my implementation before I finally landed on a program animation state manager solution. As explained in the previous competency claim for Design Systems, there were many bugs that I had to address and test for how well it worked during gameplay. The main issue was after a single attack, the attack animation would loop continuously or forever remain stuck in the idle animation. After investigating the animation transition logic and making the change to ```MapCharacter.gd```, was I able to find a working and final iteration of the animation. 
+
+#### Testing and Evaluation
+
+I evaluated the final implementation by checking whether character functionality met its intended gameplay and technical requirements. This was mainly through extensive gameplay testing and testing of many possible scenarios. In such, I verified that idle, attack, and death animations corresponded to the character's current state. I also tested consecutive attacks to ensure that queued animations played without unnecessarily interrupting the current attack. Lastly, I made sure that characters returned to idle animations after completing an attack and that at death, its state remained on "dead."
+
+### Your Contribution
+
+Everything in the evidence below is stuff that I worked on. I used AI to help debug some issues I had when trying to patch bugs that had occured while creating transition logic for the animations. All knowledge of AnimationPlayer and AnimationTrees were primarily learned from Exercise 1 and I reused similar transition logic to create my own implementation outlined in ```MapCharacter```. All animations sheets and sprite sheets were created by me using an online pixel art maker called [Pixilart](https://www.pixilart.com/).
+
+#### Supporting Evidence
+
+Include any additional evidence that would be useful in
+assessing your claim that has not already been linked above.
+
+- [MapCharacter](https://github.com/Brycom-05/The-Sidus-Arc/commit/9cc894fd7e4661cb2ad95b64b5f854b7430d018e) - Final animation implementation and MapCharacter scene.
+- [Demo](https://drive.google.com/file/d/1GOKqhT1cmG0u5Dd_I_L1A_h18Q7fi55t/view?usp=sharing) - Gameplay test, video demonstrating intended behavior.
