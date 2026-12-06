@@ -94,7 +94,17 @@ As mentioned, the damage mechanics, animations, and card effects scripts are all
 ### Claims
 [Bryan Jocom's Claims Here](./Bryan_Claims.md)
 
-
+## Nathon Lo
+### Game Systems Programmer (Card Logic)
+I focused on card logic and card effects, which is the core of our game. This includes implementing the database for our cards, the card hand, and actual effects of these cards in terms of interacting with characters and the map. Fixing merge conflicts. Started up the instructions for our card ideas document.
+### Narrative Design
+I wrote the initial drafts and sketches for the narrative direction of the game, though, I cannot take full credit as my teammates helped revise and implement the story into the game.
+### Contributions outside of roles
+I worked on some parts of the initial game systems, such as the mana pool and turn management. I contributed to some visuals in the game. This included labels on the cards, tile highlighting, and indications of damage.
+### Joint Contributions
+The story was written jointly, and we also invented card ideas jointly.
+### Claims
+[Nathon Lo's Claims Here](./Nathon_Claims.md)
 
 # Template for Claims
 
