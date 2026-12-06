@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bp84hgm3r827w" path="res://UI/NPC_UI/boss.png" id="4_boss"]
 [ext_resource type="Texture2D" uid="uid://ck0rxwx71ds3p" path="res://UI/NPC_UI/snake.png" id="5_snake"]
 [ext_resource type="Texture2D" uid="uid://b1jcm6h3reukp" path="res://Map/Map_Assets/StageThree/stage3background.png" id="6_backdrop"]
-[ext_resource type="Texture2D" path="res://UI/Card_UI/Glowing Pixel Crystal Prism.png" id="7_crystal"]
+[ext_resource type="Texture2D" uid="uid://bw728ldb4gogj" path="res://UI/Card_UI/Glowing Pixel Crystal Prism.png" id="7_crystal"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ward_crystal"]
 atlas = ExtResource("7_crystal")
