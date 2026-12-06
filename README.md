@@ -79,9 +79,20 @@ Lead the team's play testing, observing how new players interact with the game, 
 I created the quality of life controls such as the main menu, settings menu, as well as helping with the organizing of each level.
 ### Joint Contributions
 No pair programming was done, but the story for the game was created jointly. In addition, parts of the User Interface design choices were collaborated with Noah responsible for User and Interface.
-
 ### Claims
 [Wilson Chan's Claims Here](./Wilson_Claims.md)
+
+## Bryan Jocom
+### Technical Producer
+I took charge of the initial game concepts and plans, and what the game should look like when finished. I am also responsible in checking what needs to be done and reminding people when to get their parts done, especially parts that are bottlenecks to the progress of other members. On top of that, I am also responsible in managing Git merge conflicts and inconsistencies between commits, such as when our spell animation script randomly disappeared between commits.
+### AI and Behavior Designer
+I focused on the behavior and decision-making systems of the enemy characters. I also developed the boss's phases and modes.
+### Contributions outside of roles
+I worked on integrating the gameplay systems coded by other members into a cohesive game, such as using the existing damage mechanics and integrating the existing spell and movement animations, card effects, tile targeting, and line-of-sight behavior.
+### Joint Contributions
+As mentioned, the damage mechanics, animations, and card effects scripts are all created by other members. My work is simply integrating them so instead of having disjointed pieces, they become one cohesive game. Other members also helped check commits before they are pushed.
+### Claims
+[Bryan Jocom's Claims Here](./Bryan_Claims.md)
 
 
 
