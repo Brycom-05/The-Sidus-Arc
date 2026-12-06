@@ -109,6 +109,16 @@ The story was written jointly, and we also invented card ideas jointly.
 ### Claims
 [Nathon Lo's Claims Here](./Nathon_Claims.md)
 
+## Noah Im
+### UI and Input
+I created pixel art for the map tiles, NPCs, boss, and cards. I also worked on how players click and interact with cards and how the game feels to play.
+### Audio
+I picked out background music for the main menu and each stage. I also worked on the sound effects for cards, movement, and button presses.
+### Contributions outside my roles
+I helped fix issues with the cutscenes and adjust the background zoom so the scene displayed properly.
+### Joint contributions
+As a team, we came up with ideas for the spells. I also worked with Wilson to design the UI and decide how players would use it.
+
 # Template for Claims
 
 The purpose of a competency claim is to demonstrate what you
