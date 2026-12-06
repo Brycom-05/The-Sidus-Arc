@@ -118,6 +118,8 @@ I picked out background music for the main menu and each stage. I also worked on
 I helped fix issues with the cutscenes and adjust the background zoom so the scene displayed properly.
 ### Joint contributions
 As a team, we came up with ideas for the spells. I also worked with Wilson to design the UI and decide how players would use it.
+### Claims
+[Noah Im's Claims Here](./Noah_Claims.md)
 
 # Template for Claims
 
