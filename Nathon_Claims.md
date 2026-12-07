@@ -84,13 +84,9 @@ assessing your claim that has not already been linked above.
 
 #### Claim
 
-What competency are you claiming? Briefly describe the work you
-did on the game that demonstrates this competency. Be specific
-about what you are claiming to know and be able to do.
-
 This one was definitely an interesting one for me, because I've rarely used Git. And even when I have, it has been at Hackathons which are short and where you can communicate with everyone and always be on the same page. I was even confused on the difference between "current changes" and "incoming changes". Not to mention, I've used git on Ubuntu, but never GitHub Desktop before. 
 
-I've learned how to create separate branches and merge them for development, the difference between local and origin, how to fix merge conflict signifiers, and creating and authorizing pull requests. 
+I've learned how to create separate branches and merge them for development, the difference between local and origin, how to fix merge conflict signifiers, and creating and authorizing pull requests. I'm claiming that I now developed my understanding of git, and am capable of working with version control and in a team environment with it.
 
 #### Technical Approach
 
@@ -107,6 +103,10 @@ about solving it.
 Include links to the relevant portions of the codebase as part
 of your explanation. Use links to specific lines of code,
 functions, scenes, and resources where appropriate.
+
+One of the problems we were trying to solve included how we could all be on the same page when making ideas for our cards. An idea that I had was standardizing the values that I needed from the cards, such as mana cost, attack or movement capabilities, and the range and/or amount of damage it does [^1].
+
+In terms of version control, the team did try to split up our roles in such a way that we wouldn't be overlapping and stepping on each other's toes. We soon found out that it was bound to happen anyways. For instance, I would have to touch files related to the map and characters. One simple merge conflict consisted of varying initialized mana_pool values, as well as making TurnManager an object rather than a singleton.[^2]
 
 #### Development and Iteration
 
@@ -154,6 +154,6 @@ out or implement yourself?
 Include any additional evidence that would be useful in
 assessing your claim that has not already been linked above.
 
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
+1. [https://docs.google.com/document/d/1mMv0V8J8TFmfdU9ZJ9zcoqaNVrv_u4_H8Nma0qMSxVw/edit?usp=sharing] - Cards ideas
+2.  [https://github.com/Brycom-05/The-Sidus-Arc/commit/695e60bada3ebb6092d01c228e33808589baa91b] - Fixing merge conflict signifiers in turn_manager.gd and map_characters.gd
 - [Link] - Description of what this demonstrates.
