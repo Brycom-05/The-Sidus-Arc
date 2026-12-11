@@ -29,9 +29,6 @@ If your project contains code that: 1) your team did not write, and 2) does not 
 
 If you used tutorials or other intellectual guidance to create aspects of your project, include reference to that information as well.
 
-[Drag and Dropping in Godot](https://www.google.com/search?q=how+to+make+something+draggable+in+godot&rlz=1C1VDKB_enUS1120US1120&oq=how+to+make+something+draggable+in+godot&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgWGB4yCAgCEAAYFhgeMg0IAxAAGIYDGIAEGIoFMg0IBBAAGIYDGIAEGIoFMg0IBRAAGIYDGIAEGIoFMg0IBhAAGIYDGIAEGIoFMgcIBxAAGO8FMgoICBAAGIAEGKIEMgoICRAAGIAEGKIE0gEINDc3NGowajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8#fpstate=ive&vld=cid:463ee837,vid:3ThOxFZcie0,st:0)
-[Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
-
 # Team Member Contributions
 
 This section be repeated once for each team member. Each team member should provide their name and GitHub user information.
