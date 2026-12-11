@@ -130,14 +130,6 @@ The cards and queue works as the character applies movement first, and the cards
 
 ### Your Contribution
 
-Be clear about what work was yours, particularly when working
-on a system with other members of your team.
-
-Identify any significant use of existing code, engine
-functionality, third-party libraries, tutorials, or generative
-AI. What did you make use of and what did you have to figure
-out or implement yourself?
-
 I used google in order to find built in functions in godot that may have provided useful to me. I used claude to get started on building the logic of cards in the game.
 
 - [https://claude.ai/chat/0b1fa846-05ee-4de5-9caa-aec3d7cd61ba] - Claude to get started
@@ -145,12 +137,9 @@ I used google in order to find built in functions in godot that may have provide
 
 #### Supporting Evidence
 
-Include any additional evidence that would be useful in
-assessing your claim that has not already been linked above.
-
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
+- [https://github.com/Brycom-05/The-Sidus-Arc/commit/2114d74172b09991b0a64641aeaae82f3f147c37] - Dictionary for cards
+- [https://github.com/Brycom-05/The-Sidus-Arc/commit/0c94ee28236af6729e9d1db9330008d7185cb653] - _card_effects queue
+- [https://github.com/Brycom-05/The-Sidus-Arc/commit/c439e05ec5df2190ad883af3edf3fee420f18cbb] - get_footprint() breadth first search
 
 [Drag and Dropping in Godot](https://www.google.com/search?q=how+to+make+something+draggable+in+godot&rlz=1C1VDKB_enUS1120US1120&oq=how+to+make+something+draggable+in+godot&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgWGB4yCAgCEAAYFhgeMg0IAxAAGIYDGIAEGIoFMg0IBBAAGIYDGIAEGIoFMg0IBRAAGIYDGIAEGIoFMg0IBhAAGIYDGIAEGIoFMgcIBxAAGO8FMgoICBAAGIAEGKIEMgoICRAAGIAEGKIE0gEINDc3NGowajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8#fpstate=ive&vld=cid:463ee837,vid:3ThOxFZcie0,st:0)
 [Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
