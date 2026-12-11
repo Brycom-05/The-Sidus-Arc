@@ -11,71 +11,37 @@ about what you are claiming to know and be able to do.
 
 I wrote a test script and made a test scene in order to test the implementation of the hand with an artificial deck of cards before the card effects were implemented. This also tested the interaction between the card from the hand and the discard pile and mana pool from the player. 
 
+I am also capable of debugging through viewing error logs, pinpointing the problem, and performing fixes.
+
 #### Technical Approach
 
-Describe the problem you were trying to solve and how you went
-about solving it.
+The problem that I was trying to solve was, early on, whether specific pieces of the game were flowing smoothly. This included deck creation, the hand, turn management, and the mana pool. I was also using the test script to test scenarios despite having missing parts. For instance, despite not having the cards be playable yet, I was able to see the turn setup or if the cards are actually in the hand. By making my own test scene, this also allowed me to have a controlled or isolated environment that connects game systems, but isn't an actual part of the game. This also ensured that I didn't break anything or interfere with other peoples' work. [^1]
 
-- What were the gameplay and technical considerations?
-- What techniques, algorithms, data structures, or software
-  design patterns did you make use of?
-- Why did you choose this approach? What other approaches did
-  you consider?
-- How does your work fit into the other systems of the game?
-
-Include links to the relevant portions of the codebase as part
-of your explanation. Use links to specific lines of code,
-functions, scenes, and resources where appropriate.
+In terms of most of my debugging, I would consider it brute forced. I would trace back problems from the error log one at a time. For instance, if one function was having a problem in the error log, I would fix that one, run the scene again, and then move on to the next broken function. I also had print statements so I could keep track of what is working, and what isn't. 
 
 #### Development and Iteration
 
-Describe the evolution of your work over the course of the
-project. The final implementation is only part of what we are
-interested in here. How did you arrive at it?
-
-Some things worth discussing:
-
-- Your initial approach to the problem.
-- Problems you encountered and how you went about solving them.
-- Changes to your implementation and the reasoning behind them.
-- Approaches that did not work out.
-- Changes made as a result of playtesting or feedback from
-  your teammates.
-- Refactoring and integration with other game systems.
-
-Make liberal use of links to commits, comparisons between
-commits, pull requests, issues, prototypes, and other artifacts
-of your development process. Explain what is of interest in
-each of the things you link to.
+Over the course of the project, as the scale grew larger and larger, I kept my form of logging in the form of print statements, which proved very helpful by saving time during debugging, made it easier to see where issues would arise, and allows me to see what is explicitly happening while the game runs. A great example of this was logging during movement effects. These logs would be for when the player moves on the map: where the player is moving, if the destination is rejected and the player cannot move there, or if the character is actively moving. I would also have print statements in my can_play() function in card_controller.gd to pinpoint reasons why a card cannot be played. Examples of this includes the card being missing, the character being missing, or the cell that the player wants to target not being a valid cell. [^3] 
 
 #### Testing and Evaluation
 
-How do you know your implementation works? Does it accomplish
-what you wanted it to from both a technical and a game design
-perspective?
-
-Include evidence of testing, debugging, and/or playtesting.
-Discuss any interesting edge cases, shortcomings of your
-implementation, or problems that remain unsolved.
+I knew my implementation worked by the outputted print messages that I wrote. This includes the cards that would be displayed in the hand from the test script, the movements of the character, or the reason a card can be played or not. 
 
 ### Your Contribution
 
-Be clear about what work was yours, particularly when working
-on a system with other members of your team.
+The test script was written by me, and the test scene was created by me. It took me a while to figure out how to create the test scene. Such as what nodes I should even be using, how to copy previously created nodes (such as the canvas layer) into the test scene, and how to run a test scene. For that case, I had the help of google and the Godot docs.
 
-Identify any significant use of existing code, engine
-functionality, third-party libraries, tutorials, or generative
-AI. What did you make use of and what did you have to figure
-out or implement yourself?
+I did also use google in order to understand what certain debugging messages or errors meant.
+
+- Google Gemini in google's search engine
+- [https://docs.godotengine.org/en/4.7/getting_started/step_by_step/nodes_and_scenes.html] - Godot node and scene documentation
 
 #### Supporting Evidence
 
-Include any additional evidence that would be useful in
-assessing your claim that has not already been linked above.
-
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
+1. [https://github.com/Brycom-05/The-Sidus-Arc/commit/2d17d3e2a6806c9db5a6a7991ea7fdc64edef961] - Commit of testing (Look in "Test" folder)
+2. Bug fixes
+   - [https://github.com/Brycom-05/The-Sidus-Arc/commit/0f68dcc8db3788177e2a49c19ab6d990226af345] - Preventing character from accessing mana pool when dead
+3. [https://github.com/Brycom-05/The-Sidus-Arc/commit/3bcae784bc8692343a53462ae6e3777b2271eaa6] - Logging
 
 ### Competency Claim: [Versioning and Team Development] [Developed]
 
