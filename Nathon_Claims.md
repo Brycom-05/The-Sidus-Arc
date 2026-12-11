@@ -95,3 +95,62 @@ In order to learn how to use github desktop, I actually mostly learned it by mys
    - [https://github.com/Brycom-05/The-Sidus-Arc/commit/6d668c27de787082d66bc9ef5f37dfa6f8ec7ed8]
    - [https://github.com/Brycom-05/The-Sidus-Arc/commit/0c9f5b878ddce1aeb01db11521f12070a6ee947b]
    - [https://github.com/Brycom-05/The-Sidus-Arc/commit/379344e064e6fc5675f6f9b9a6b9efc7b44af26d]
+
+### Competency Claim: [Game Systems] [Mastery]
+
+**GitHub Username:NathonLo**  
+**Relevant Game System(s):Card capabilites and effects, mana, tile targetting, hex map**  
+
+#### Claim
+
+What competency are you claiming? Briefly describe the work you
+did on the game that demonstrates this competency. Be specific
+about what you are claiming to know and be able to do.
+
+I implemented the rules and process for the cards: including card capabilities that define targetting, attack effects, and movement effects, a plan (in the form of a queue) then resolve turn loop, mana cost system, and interactions with the map, such as tile targetting and mountains acting as obstacles.
+
+#### Technical Approach
+
+The cards were very intricate in having to be connected with essentially every system in the game. From characters and the map, to the turn manager and mana pool. 
+
+One problem was how to apply different effects (such as movement and area damage) without having to make a different script for every single card, that implemented every capability that a card had. 
+- A way of solving this was standardizing each card: this includes giving each card a specific mana cost, its name and id, and a dictionary of capabilities for its movement or attack values (damage and range). These would all be implemented into a dictionary (our "database" in card_db.gd) so that the cards could be created as objects. There was also polymorphism in the classes CardCapability and CardEffect, that were extended by MoveCapability, AttackCapability, MoveEffect, and DamageEffect.
+
+#### Development and Iteration
+
+When initially implementing when the card effects would proc, the effects would just apply right when the player casted them. Though, I later implemented a queued resolution instead where CardController.play_card() queues the effect on the caster, as we wanted the player to have their cards be casted in their same turn, before moving on to the enemies' turns. We were also in a dilemna of whether movement should be applied first, or attacks, as that would fundamentally change how the player would play the game. Thus, I have BattleController.resolution_phase(), which sorts the queue so movement runs first.
+
+Another dilemna that came up was whether the player should be allowed to attack through an obstacle such as a mountain. Initially, we just opted with letting the player attack through a mountain. In order to first combat this problem, I was thinking of just calculating if there was an obstacle in between where the player wanted to target their spell and the player, or if there was one in between the enemy and player. But, I wanted something that allows the player to feel in control and actually have foresight of what they can and cannot attack or move to. Thanks to Gabriel making the tile mapping so easy, and Guilherme for setting up the mountains, I was able to have the player locate the obstacles that surround them in the form of a depth-first search. For the range of a spell/card, we would check the surrounding tiles, and then the tiles that surround those tiles, as if they were branches of the previous tiles. And we only stop when we hit a mountain or off-map tile.
+
+#### Testing and Evaluation
+
+I know that the implementation for the tile targeting works, because of the distinguishable highlighted cells of where you can, and cannot attack. The aforementioned print statement for when a targetted cell is invalid, and the prevention of the caster from playing a card through an obstacle. 
+
+The cards and queue works as the character applies movement first, and the cards only apply their effects after the end turn butto is pressed.
+
+### Your Contribution
+
+Be clear about what work was yours, particularly when working
+on a system with other members of your team.
+
+Identify any significant use of existing code, engine
+functionality, third-party libraries, tutorials, or generative
+AI. What did you make use of and what did you have to figure
+out or implement yourself?
+
+I used google in order to find built in functions in godot that may have provided useful to me. I used claude to get started on building the logic of cards in the game.
+
+- [https://claude.ai/chat/0b1fa846-05ee-4de5-9caa-aec3d7cd61ba] - Claude to get started
+- Google Gemini
+
+#### Supporting Evidence
+
+Include any additional evidence that would be useful in
+assessing your claim that has not already been linked above.
+
+- [Link] - Description of what this demonstrates.
+- [Link] - Description of what this demonstrates.
+- [Link] - Description of what this demonstrates.
+
+[Drag and Dropping in Godot](https://www.google.com/search?q=how+to+make+something+draggable+in+godot&rlz=1C1VDKB_enUS1120US1120&oq=how+to+make+something+draggable+in+godot&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgWGB4yCAgCEAAYFhgeMg0IAxAAGIYDGIAEGIoFMg0IBBAAGIYDGIAEGIoFMg0IBRAAGIYDGIAEGIoFMg0IBhAAGIYDGIAEGIoFMgcIBxAAGO8FMgoICBAAGIAEGKIEMgoICRAAGIAEGKIE0gEINDc3NGowajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8#fpstate=ive&vld=cid:463ee837,vid:3ThOxFZcie0,st:0)
+[Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
