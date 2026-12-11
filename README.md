@@ -121,6 +121,18 @@ As a team, we came up with ideas for the spells. I also worked with Wilson to de
 ### Claims
 [Noah Im's Claims Here](./Noah_Claims.md)
 
+## Guilherme Bragança
+### Level and World Design
+I mainly created/designed the level stage resource files and level manager framework to load up different tilesets and assets to generate the three main stages of our game.
+### Game Feel
+I focused mainly on smooth transitions and added fade-to-black transitions between cutscenes and levels to ease progression and hide level generation from the player.
+### Contributions outside my roles
+I designed the framework for cutscenes in Godot and built on the game's narrative ideas to construct a script for these cutscenes, as well as the integration of cutscenes into the game's progression.
+### Joint contributions
+The narrative ideas that I based the scripts on were created by the team.
+### Claims
+[Guilherme Bragança's Claims Here](./Guilherme_Claims.md)
+
 # Template for Claims
 
 The purpose of a competency claim is to demonstrate what you
