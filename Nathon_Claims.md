@@ -43,7 +43,7 @@ I did also use google in order to understand what certain debugging messages or 
    - [https://github.com/Brycom-05/The-Sidus-Arc/commit/0f68dcc8db3788177e2a49c19ab6d990226af345] - Preventing character from accessing mana pool when dead
 3. [https://github.com/Brycom-05/The-Sidus-Arc/commit/3bcae784bc8692343a53462ae6e3777b2271eaa6] - Logging
 
-### Competency Claim: [Versioning and Team Development] [Developed]
+### Competency Claim: [Versioning and Team Development] [Mastery]
 
 **GitHub Username:NathonLo**  
 **Relevant Game System(s): Card Logic**  
@@ -141,5 +141,83 @@ I used google in order to find built in functions in godot that may have provide
 - [https://github.com/Brycom-05/The-Sidus-Arc/commit/0c94ee28236af6729e9d1db9330008d7185cb653] - _card_effects queue
 - [https://github.com/Brycom-05/The-Sidus-Arc/commit/c439e05ec5df2190ad883af3edf3fee420f18cbb] - get_footprint() breadth first search
 
-[Drag and Dropping in Godot](https://www.google.com/search?q=how+to+make+something+draggable+in+godot&rlz=1C1VDKB_enUS1120US1120&oq=how+to+make+something+draggable+in+godot&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgWGB4yCAgCEAAYFhgeMg0IAxAAGIYDGIAEGIoFMg0IBBAAGIYDGIAEGIoFMg0IBRAAGIYDGIAEGIoFMg0IBhAAGIYDGIAEGIoFMgcIBxAAGO8FMgoICBAAGIAEGKIEMgoICRAAGIAEGKIE0gEINDc3NGowajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8#fpstate=ive&vld=cid:463ee837,vid:3ThOxFZcie0,st:0)
+### Competency Claim: [Engine Usage] [Developed]
+
+**GitHub Username:NathonLo**  
+**Relevant Game System(s):Hex Map, MoveEffect**  
+
+#### Claim
+
+What competency are you claiming? Briefly describe the work you
+did on the game that demonstrates this competency. Be specific
+about what you are claiming to know and be able to do.
+
+I'm able to make good use with Godot's game engines, libraries, and tools. This includes TileMapLayer for the grid and highlight layers, scene groups for hand UI, signals for communication between nodes, Tweening for movement and hit feedback, and using drawing/draw_colored_polygon for custom overlays. 
+
+#### Technical Approach
+
+Describe the problem you were trying to solve and how you went
+about solving it.
+
+- What were the gameplay and technical considerations?
+- What techniques, algorithms, data structures, or software
+  design patterns did you make use of?
+- Why did you choose this approach? What other approaches did
+  you consider?
+- How does your work fit into the other systems of the game?
+
+Include links to the relevant portions of the codebase as part
+of your explanation. Use links to specific lines of code,
+functions, scenes, and resources where appropriate.
+
+#### Development and Iteration
+
+Describe the evolution of your work over the course of the
+project. The final implementation is only part of what we are
+interested in here. How did you arrive at it?
+
+Some things worth discussing:
+
+- Your initial approach to the problem.
+- Problems you encountered and how you went about solving them.
+- Changes to your implementation and the reasoning behind them.
+- Approaches that did not work out.
+- Changes made as a result of playtesting or feedback from
+  your teammates.
+- Refactoring and integration with other game systems.
+
+Make liberal use of links to commits, comparisons between
+commits, pull requests, issues, prototypes, and other artifacts
+of your development process. Explain what is of interest in
+each of the things you link to.
+
+#### Testing and Evaluation
+
+How do you know your implementation works? Does it accomplish
+what you wanted it to from both a technical and a game design
+perspective?
+
+Include evidence of testing, debugging, and/or playtesting.
+Discuss any interesting edge cases, shortcomings of your
+implementation, or problems that remain unsolved.
+
+### Your Contribution
+
+Be clear about what work was yours, particularly when working
+on a system with other members of your team.
+
+Identify any significant use of existing code, engine
+functionality, third-party libraries, tutorials, or generative
+AI. What did you make use of and what did you have to figure
+out or implement yourself?
+
+#### Supporting Evidence
+
+Include any additional evidence that would be useful in
+assessing your claim that has not already been linked above.
+
+- [Link] - Description of what this demonstrates.
+- [Link] - Description of what this demonstrates.
+- [Link] - Description of what this demonstrates.
+
 [Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
