@@ -7,8 +7,8 @@ You, the player, has been summoned by Enaria, a wizard with the power to cast sp
 ## Project Resources
 
 [Web-playable version of your game.](https://bryanjocom.itch.io/the-sidus-arc)  
-[Trailer](https://youtube.com)  
-[Press Kit](https://dopresskit.com/)  
+[Trailer](https://youtu.be/k9gVq172xl0)  
+[Press Kit](https://impress.games/press-kit/the-sidus-arc-team/the-sidus-arc)  
 [Proposal: make your own copy of the linked doc.](https://docs.google.com/document/d/1qwWCpMwKJGOLQ-rRJt8G8zisCa2XHFhv6zSWars0eWM/edit?usp=sharing)  
 
 ## Gameplay Explanation ##
