@@ -92,7 +92,7 @@ I've learned how to create separate branches and merge them for development, the
 
 One of the original issues was how we could all be on the same page together. Bryan did an amazing job in setting deadlines such as using a Trello board, which organizes tasks and deadlines. 
 
-The team tried to split up our roles in a way that we wouldn't be overlapping. One instance of doing so was even though Gabriel and I were both working on game systems, we made sure to emphasize what our domains would be. While I would be working on card logic, he would work on other game logic such as camera controls, turn tracking, etc.
+The team tried to split up our roles in a way that we wouldn't be overlapping. One instance of doing so was even though Gabriel and I were both working on game systems, we made sure to emphasize what our domains would be. While I would be working on card logic, he would work on other game logic such as camera controls, turn tracking, etc. In a sense, we were working modularly where one person would work on level design, another on cards, another on enemies, etc. until we could all come together in the final week and put it all together.
 
 #### Development and Iteration
 
@@ -108,7 +108,7 @@ Include evidence of testing, debugging, and/or playtesting.
 Discuss any interesting edge cases, shortcomings of your
 implementation, or problems that remain unsolved.
 
-We know that our implementation worked because we were actually on good pace with our game. 
+We know that our implementation worked because we were actually on good pace with our game, and I believe it all came together really well. We got things done when we said we would get them done, we all made sure we were on the same page, and we had fun.
 
 ### Your Contribution
 
