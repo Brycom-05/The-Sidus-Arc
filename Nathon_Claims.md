@@ -148,76 +148,35 @@ I used google in order to find built in functions in godot that may have provide
 
 #### Claim
 
-What competency are you claiming? Briefly describe the work you
-did on the game that demonstrates this competency. Be specific
-about what you are claiming to know and be able to do.
-
-I'm able to make good use with Godot's game engines, libraries, and tools. This includes TileMapLayer for the grid and highlight layers, scene groups for hand UI, signals for communication between nodes, Tweening for movement and hit feedback, and using drawing/draw_colored_polygon for custom overlays. 
+I'm able to make good use with Godot's game engines, libraries, and tools. This includes TileMapLayer for the grid and highlight layers, signals for communication between nodes, Tweening for movement and hit feedback, and using drawing/draw_colored_polygon for custom overlays. 
 
 #### Technical Approach
 
-Describe the problem you were trying to solve and how you went
-about solving it.
+One problem was allowing the player to have feedback, or juice if you will, for where they could target in order to move and attack. An idea I had for this is having the hover and range overlays be colored per cell, such as white denoting where a player can move or attack, and red signifying areas that the player cannot attack. This can be seen in the hover functions in hex_map.gd such as _draw_hover(), which first uses _cell_corners to draw the outlines of the hexagon tiles, and fills in the color of hovered cells to a valid tile color or invalid tile color using draw_colored_polygon.
 
-- What were the gameplay and technical considerations?
-- What techniques, algorithms, data structures, or software
-  design patterns did you make use of?
-- Why did you choose this approach? What other approaches did
-  you consider?
-- How does your work fit into the other systems of the game?
-
-Include links to the relevant portions of the codebase as part
-of your explanation. Use links to specific lines of code,
-functions, scenes, and resources where appropriate.
+Another problem was making the wizard, or character, be able to glide smoothly when moving instead of looking choppy. This was solved through the use of tweening, where we can initialize the tween with character.create_tween(), and animate its position to the end for a specific duration. (move_effect.gd)
 
 #### Development and Iteration
 
-Describe the evolution of your work over the course of the
-project. The final implementation is only part of what we are
-interested in here. How did you arrive at it?
-
-Some things worth discussing:
-
-- Your initial approach to the problem.
-- Problems you encountered and how you went about solving them.
-- Changes to your implementation and the reasoning behind them.
-- Approaches that did not work out.
-- Changes made as a result of playtesting or feedback from
-  your teammates.
-- Refactoring and integration with other game systems.
-
-Make liberal use of links to commits, comparisons between
-commits, pull requests, issues, prototypes, and other artifacts
-of your development process. Explain what is of interest in
-each of the things you link to.
+Originally when I wanted to highlight the entire map in white for areas that the player can attack or move to, and red for areas that the player cannot attack or move to. Though, I found that it was much cleaner for the player to just see the tiles that they can move to or attack in a highlighted manner. Only when the player moved their cursor outside of the range is when the cells turn red. 
 
 #### Testing and Evaluation
 
-How do you know your implementation works? Does it accomplish
-what you wanted it to from both a technical and a game design
-perspective?
+The implementation works visually, we can see that when the player wants to cast a spell, the tiles that are in range light up. When the player hovers over a valid tile (in range), it lights up in the valid color (in this case blue). When the player hovers over an invalid tile (hitting an obstacle for instance), the tile highlights red.
 
-Include evidence of testing, debugging, and/or playtesting.
-Discuss any interesting edge cases, shortcomings of your
-implementation, or problems that remain unsolved.
+When the player casts a movement spell, we can see the player visibly move cleanly and smoothly.
 
 ### Your Contribution
 
-Be clear about what work was yours, particularly when working
-on a system with other members of your team.
+I used the basic tweening tutorial and Godot's documentations to get started. I then used Google search's Gemini for more specific help such as the built in function called draw_colored_polygon.
 
-Identify any significant use of existing code, engine
-functionality, third-party libraries, tutorials, or generative
-AI. What did you make use of and what did you have to figure
-out or implement yourself?
+- [Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
+- [TileMapLayer](https://docs.godotengine.org/en/stable/classes/class_tilemaplayer.html)
+- Google search's Gemini
+- [Tween](https://docs.godotengine.org/en/stable/classes/class_tween.html)
 
 #### Supporting Evidence
 
-Include any additional evidence that would be useful in
-assessing your claim that has not already been linked above.
+- [https://github.com/Brycom-05/The-Sidus-Arc/commit/c439e05ec5df2190ad883af3edf3fee420f18cbb] - Card targeting ui (hovering mechanics in hex_map.gd)
+- [https://github.com/Brycom-05/The-Sidus-Arc/commit/3bcae784bc8692343a53462ae6e3777b2271eaa6] - Tweening in move_effect.gd
 
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
-- [Link] - Description of what this demonstrates.
-
-[Basic Tweening](https://www.youtube.com/watch?v=NB64GQX9mrw)
